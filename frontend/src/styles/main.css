@@ -77,6 +77,12 @@ button {
   align-items: center;
   min-width: 220px;
 }
+.brand-logo {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .brand-mark {
   width: 36px;
   height: 36px;

@@ -9,6 +9,12 @@ const routes = [
     meta: { title: 'Overview' },
   },
   {
+    path: '/leaderboard/task-allocation',
+    name: 'leaderboard-allocation',
+    component: () => import('../views/LeaderboardView.vue'),
+    meta: { title: '작업 분할 순위표' },
+  },
+  {
     path: '/leaderboard/:scenarioId?/:taskId?',
     name: 'leaderboard',
     component: () => import('../views/LeaderboardView.vue'),

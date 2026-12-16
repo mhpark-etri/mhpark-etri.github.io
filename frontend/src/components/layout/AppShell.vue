@@ -1,5 +1,10 @@
 <script setup lang="ts">
   import AppIcon from '../ui/AppIcon.vue'
+  import { useRoute } from 'vue-router'
+
+  const route = useRoute()
+
+  const logoUrl = `${import.meta.env.BASE_URL}branding/mas4jnp-logo-transparent.png`
 
   const nav = [
     { to: '/overview', label: 'Overview', icon: 'grid' },
@@ -17,9 +22,12 @@
       <RouterLink
         class="brand"
         to="/overview">
-        <span class="brand-mark">
-          <AppIcon name="spark" />
-        </span>
+        <img
+          class="brand-logo"
+          :src="logoUrl"
+          alt="MAS4JnP 프로젝트 로고"
+          width="60"
+          height="60" />
         <span>
           <strong class="font-extrabold">Agent Challenge</strong>
           <small>2026</small>
@@ -31,6 +39,7 @@
         <RouterLink
           v-for="item in nav"
           :key="item.to"
+          :class="{ 'router-link-active': item.to === '/leaderboard' && route.name === 'leaderboard-allocation' }"
           :to="item.to">
           <AppIcon :name="item.icon" />{{ item.label }}
         </RouterLink>
