@@ -1,7 +1,7 @@
 <a name="mas-top"></a>
 
 <p align="center">
-  <a href="https://masleaderboard.github.io/">
+  <a href="https://mhpark-etri.github.io/">
     <img src="assets/readme/hero.png" width="100%" alt="MAS Robotics Challenge — 지도와 경로를 공유하는 실내 이동 로봇들의 청사진 디자인">
   </a>
 </p>
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://masleaderboard.github.io/" >
+  <a href="https://mhpark-etri.github.io/" >
    리더보드 홈페이지 열기
   </a>
 </p>
@@ -120,13 +120,13 @@
   <img src="assets/readme/workflow-photo.png" width="100%" alt="태스크 다운로드 후 단순화한 터틀봇과 로코봇 모델이 지도 제작과 탐색을 수행하는 Gazebo풍 시뮬레이터 화면">
 </p>
 
-<table>
+<table width="100%" align="center">
   <tr>
-    <td width="20%" align="center" valign="top"><strong>01 / DATA</strong><br><br>시나리오 선택<br><sub>태스크 자료 받기</sub></td>
-    <td width="20%" align="center" valign="top"><strong>02 / RUN</strong><br><br>시뮬레이션 실행<br><sub>정책·작업 수행</sub></td>
-    <td width="20%" align="center" valign="top"><strong>03 / SUBMIT</strong><br><br>결과물 제출<br><sub>제출 형식에 맞춰 업로드</sub></td>
-    <td width="20%" align="center" valign="top"><strong>04 / EVALUATE</strong><br><br>검증 및 채점<br><sub>태스크별 수행 결과 평가</sub></td>
-    <td width="20%" align="center" valign="top"><strong>05 / RANK</strong><br><br>리더보드 확인<br><sub>결과와 순위 살펴보기</sub></td>
+    <td width="2000" align="center" valign="middle"><p align="center"><strong>01 / DATA</strong><br><br>시나리오 선택<br><sub>태스크 자료 받기</sub></p></td>
+    <td width="2000" align="center" valign="middle"><p align="center"><strong>02 / RUN</strong><br><br>시뮬레이션 실행<br><sub>정책·작업 수행</sub></p></td>
+    <td width="2000" align="center" valign="middle"><p align="center"><strong>03 / SUBMIT</strong><br><br>결과물 제출<br><sub>제출 형식에 맞춰 업로드</sub></p></td>
+    <td width="2000" align="center" valign="middle"><p align="center"><strong>04 / EVALUATE</strong><br><br>검증 및 채점<br><sub>태스크별 수행 결과 평가</sub></p></td>
+    <td width="2000" align="center" valign="middle"><p align="center"><strong>05 / RANK</strong><br><br>리더보드 확인<br><sub>결과와 순위 살펴보기</sub></p></td>
   </tr>
 </table>
 
@@ -151,7 +151,7 @@
 </p>
 
 <p align="center">
-  <a href="https://masleaderboard.github.io/"><strong>리더보드 홈페이지 접속</strong></a>
+  <a href="https://mhpark-etri.github.io/"><strong>리더보드 홈페이지 접속</strong></a>
 </p>
 
 <br>
