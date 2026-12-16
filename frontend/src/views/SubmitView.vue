@@ -34,7 +34,8 @@
       title: '제출할 링크를 파일에 입력하세요',
       summary:
         '아래 태스크 카드에서 GitHub 제출을 누르세요.\n파일명은 태스크번호_팀명.txt로 작성하고, 본문에는 해당 태스크의 Google Drive 공유 URL을 한 줄로 입력하세요.\n입력을 마치면 Commit changes…를 누릅니다.',
-      subNote: '채점자가 결과물을 열고 다운로드할 수 있도록 dongoh@etri.re.kr 계정에 공유 권한을 부여해야 합니다.',
+      subNote:
+        '채점자가 결과물을 열고 다운로드할 수 있도록 dongoh@etri.re.kr 계정에 공유 권한을 부여해야 합니다.',
       highlightLabel: '태스크 번호',
       highlight:
         '01: 기본 협업-지도 제작\n02: 기본 협업-사람 찾기\n03: 재난 대응-지도 제작\n04: 재난 대응-FireEdit\n05: 재난 대응-화재 사람 찾기\n06: 오더 피킹-지도 제작\n07: 오더 피킹-오더 피킹',
@@ -91,6 +92,24 @@
         '5단계: Open a pull request 화면에서 제목을 작성하고 Create pull request 버튼을 누르는 화면',
     },
   ]
+
+  const formatIndex = ref(0)
+  const formatTabs = ['01 · 02 · 03 · 05 정책', '06 · 07 정책', '04 · Fire Edit']
+
+  function onFormatKey(event: KeyboardEvent, index: number) {
+    let next = index
+    if (event.key === 'ArrowRight') next = (index + 1) % formatTabs.length
+    else if (event.key === 'ArrowLeft') next = (index - 1 + formatTabs.length) % formatTabs.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = formatTabs.length - 1
+    else return
+    event.preventDefault()
+    formatIndex.value = next
+    const tab = (
+      event.currentTarget as HTMLElement
+    ).parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]
+    tab?.focus()
+  }
 
   const currentIndex = ref(0)
   const imageErrorMap = ref<Record<number, boolean>>({})
@@ -151,71 +170,229 @@
       class="submit-guide flex flex-col"
       aria-label="제출 안내"
     >
-      <div
-        class="p-5 pb-4"
-        aria-labelledby="file-guide-title"
+      <section
+        class="drive-guide p-5 pb-4"
+        aria-labelledby="drive-guide-title"
       >
-        <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="file-guide-title"
-            class="text-[17px] font-bold tracking-tight text-[#191f28]"
-          >
-            제출 파일 형식
-          </h2>
-          <span class="text-xs font-medium text-[#8b95a1]">
-            항목을 클릭하면 상세 규칙을 확인할 수 있습니다
-          </span>
-        </div>
-        <div class="grid items-start gap-3 md:grid-cols-2">
-          <details class="format-option">
-            <summary>
-              <span>
-                <span class="guide-label">파일명</span>
-                <b class="text-[15.5px] font-bold text-[#191f28]">태스크번호_팀명.txt</b>
-                <span class="guide-note">참여한 태스크마다 TXT 파일 하나</span>
-              </span>
-              <AppIcon
-                name="chevron"
-                :size="17"
-              />
-            </summary>
-            <div class="guide-body">
-              <p>
-                태스크 번호와 팀명을 밑줄(_)로 연결하고, 확장자는
-                <code>.txt</code>
-                로 작성하세요.
-              </p>
-              <p>
-                예: 01번 태스크에 참여한 team-alpha →
-                <code>01_team-alpha.txt</code>
-              </p>
-              <p>태스크 번호는 아래 태스크 카드와 제출 안내 1단계에서 확인할 수 있습니다.</p>
+        <h2
+          id="drive-guide-title"
+          class="text-[17px] font-bold tracking-tight text-[#191f28]"
+        >
+          제출 파일 형식 및 사전 준비
+        </h2>
+        <p class="mt-2 mb-4 text-sm leading-relaxed text-[#6b7684]">
+          아래 제출 파일 형식에서 태스크에 맞는 파일 구조를 확인하세요. 업로드한 결과물의 공유
+          링크는 태스크번호_팀명.txt 파일에 한 줄로 입력해 GitHub로 제출합니다.
+        </p>
+        <details
+          class="fork-guide submission-format-card"
+          aria-labelledby="file-guide-title"
+        >
+          <summary>
+            <span class="file-guide-badge">태스크별 안내</span>
+            <span class="fork-heading">
+              <b id="file-guide-title">태스크별 제출 파일 구성</b>
+              <small>참여한 태스크의 파일 형식과 구성을 확인하세요.</small>
+            </span>
+            <AppIcon
+              name="chevron"
+              :size="18"
+            />
+          </summary>
+          <div class="format-toggle-content">
+            <div
+              class="format-tabs"
+              role="tablist"
+              aria-label="태스크별 제출 형식"
+            >
+              <button
+                v-for="(label, index) in formatTabs"
+                :id="`format-tab-${index}`"
+                :key="label"
+                type="button"
+                role="tab"
+                :aria-selected="formatIndex === index"
+                :aria-controls="`format-panel-${index}`"
+                :tabindex="formatIndex === index ? 0 : -1"
+                :class="{ active: formatIndex === index }"
+                @click="formatIndex = index"
+                @keydown="onFormatKey($event, index)"
+              >
+                <span>{{ label.replace(/ 정책$| · Fire Edit$/, '') }}</span>
+                <span>{{ index === 2 ? 'Fire Edit' : '강화학습 정책' }}</span>
+              </button>
             </div>
-          </details>
-          <details class="format-option">
-            <summary>
-              <span>
-                <span class="guide-label">파일 내용</span>
-                <b class="text-[15.5px] font-bold text-[#191f28]">Google Drive 공유 URL</b>
-                <span class="guide-note">해당 태스크의 결과물 링크 한 줄</span>
-              </span>
-              <AppIcon
-                name="chevron"
-                :size="17"
-              />
-            </summary>
-            <div class="guide-body">
-              <p>결과물을 Google Drive에 올린 뒤, 공유 URL을 TXT 파일 본문에 한 줄로 입력하세요.</p>
-              <p>채점자가 결과물을 열고 다운로드할 수 있도록 <b>dongoh@etri.re.kr</b> 계정에 공유 권한을 부여해야 합니다.</p>
+            <div
+              v-show="formatIndex === 0"
+              id="format-panel-0"
+              role="tabpanel"
+              aria-labelledby="format-tab-0"
+              tabindex="0"
+              class="format-panel"
+            >
+              <div class="format-panel-heading">
+                <span>
+                  <span class="guide-label">01 · 02 · 03 · 05</span>
+                  <b class="text-[15.5px] font-bold text-[#191f28]">강화학습 정책</b>
+                  <span class="guide-note">태스크번호_TEAM_20261120.zip</span>
+                </span>
+              </div>
+              <div class="guide-body">
+                <p>아래 파일과 폴더를 ZIP 하나로 묶어 업로드하세요.</p>
+                <pre class="drive-tree"><code>태스크번호_TEAM_20261120.zip
+├── submission.json
+├── README.md
+├── policy/
+│   ├── policy.py
+│   └── weights.pt
+└── training/
+    ├── train.py
+    └── runs/train/
+        ├── config.json
+        └── log.jsonl</code></pre>
+                <div class="file-descriptions">
+                  <p>
+                    <code>submission.json</code>
+                    : 과제, 정책 파일·클래스, 가중치, 규격 버전, 시드, 학습 명령, 설정·기록 경로
+                  </p>
+                  <p>
+                    <code>README.md</code>
+                    : 학습·평가 실행 방법, 패키지와 버전, 학습 시간과 장비, 보조 규칙
+                  </p>
+                  <p>
+                    <code>policy.py</code>
+                    : 정책 코드
+                  </p>
+                  <p>
+                    <code>weights.pt</code>
+                    : 학습한 가중치
+                  </p>
+                  <p>
+                    <code>train.py</code>
+                    : 전체 학습 코드
+                  </p>
+                  <p>
+                    <code>config.json</code>
+                    : 학습 설정과 시드
+                  </p>
+                  <p>
+                    <code>log.jsonl</code>
+                    : 학습 기록
+                  </p>
+                </div>
+              </div>
             </div>
-          </details>
-        </div>
-      </div>
+            <div
+              v-show="formatIndex === 1"
+              id="format-panel-1"
+              role="tabpanel"
+              aria-labelledby="format-tab-1"
+              tabindex="0"
+              class="format-panel"
+            >
+              <div class="format-panel-heading">
+                <span>
+                  <span class="guide-label">06 · 07</span>
+                  <b class="text-[15.5px] font-bold text-[#191f28]">강화학습 정책</b>
+                  <span class="guide-note">태스크번호_TEAM_20261120.zip</span>
+                </span>
+              </div>
+              <div class="guide-body">
+                <p>아래 파일과 폴더를 ZIP 하나로 묶어 업로드하세요.</p>
+                <pre class="drive-tree"><code>태스크번호_TEAM_20261120.zip
+├── submission.json
+├── README.md
+├── policy/
+│   ├── policy.py
+│   └── weights.pt
+└── training/
+    ├── train.py
+    ├── config.json
+    └── train_log.json</code></pre>
+                <div class="file-descriptions">
+                  <p>
+                    <code>submission.json</code>
+                    : 과제, 정책 파일·클래스, 가중치, 규격 버전, 시드, 학습 명령, 설정·기록 경로
+                  </p>
+                  <p>
+                    <code>README.md</code>
+                    : 학습·평가 실행 방법, 패키지와 버전, 학습 시간과 장비, 보조 규칙
+                  </p>
+                  <p>
+                    <code>training/config.json</code>
+                    : 학습 설정, 시드
+                  </p>
+                  <p>
+                    <code>training/train_log.json</code>
+                    : 학습 기록
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              v-show="formatIndex === 2"
+              id="format-panel-2"
+              role="tabpanel"
+              aria-labelledby="format-tab-2"
+              tabindex="0"
+              class="format-panel"
+            >
+              <div class="format-panel-heading">
+                <span>
+                  <span class="guide-label">04 · Fire Edit</span>
+                  <b class="text-[15.5px] font-bold text-[#191f28]">편집된 프레임과 처리 시간</b>
+                  <span class="guide-note">04_TEAM_20261120.zip</span>
+                </span>
+              </div>
+              <div class="guide-body">
+                <p>아래 파일들과 ZIP을 ZIP 파일 하나로 묶어 업로드하세요.</p>
+                <pre class="drive-tree"><code>04_TEAM_20261120.zip
+├── log.txt
+├── frames.zip
+└── README.md</code></pre>
+                <div class="file-descriptions">
+                  <p>
+                    <code>log.txt</code>
+                    : 프레임별 처리 시간 6,705줄
+                  </p>
+                  <p>
+                    <code>frames.zip</code>
+                    : 편집된 프레임 6,705장 (약 9 GB)
+                  </p>
+                  <p>
+                    <code>README.md</code>
+                    : 팀 이름, 모델 설명, 사용 GPU
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3">
+              <p class="mt-3 text-xs leading-relaxed text-[#6b7684]">
+                파일명 예시의 TEAM은 팀명입니다. 태스크 번호는 01처럼 두 자리로 작성하세요.
+              </p>
+              <p class="mt-2 text-xs leading-relaxed text-[#6b7684]">
+                정책 ZIP은 압축을 풀면 submission.json, README.md, policy/, training/이 바로 보여야
+                합니다.
+              </p>
+              <p class="mt-2 text-xs leading-relaxed text-[#ff6d6d]">
+                내부 경로는 submission.json에 맞추고, 파일수는 2,000개 이하로 준비하세요.
+                <b>보조 규칙이 없으면 README.md에 ‘없음’</b>
+                으로 적어 주세요.
+              </p>
+              <p class="mt-2 text-xs leading-relaxed text-[#6b7684]">
+                공유 권한:
+                <b>dongoh@etri.re.kr</b>
+                계정이 결과물을 열고 다운로드할 수 있도록 설정해 주세요.
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
       <details class="fork-guide">
         <summary>
-          <span class="fork-badge">처음 한 번만</span>
+          <span class="file-guide-badge">처음 한 번만</span>
           <span class="fork-heading">
-            <b>사전 준비 · GitHub Fork 만들기</b>
+            <b>GitHub Fork 만들기</b>
             <small>이미 Fork가 있다면 바로 아래 제출 단계로 이동하세요.</small>
           </span>
           <AppIcon
@@ -250,155 +427,156 @@
             >
               Fork 만들기 ↗
             </a>
-            <p>
-              Fork는 원본 저장소를 내 계정에 복사하는 기능입니다. 같은 계정으로 다른 태스크를 제출할
-              때는 다시 만들지 않아도 됩니다.
-            </p>
+            <div class="mt-3 text-sm leading-relaxed text-[#6b7684]">
+              <p>Fork는 원본 저장소를 내 계정에 복사하는 기능입니다.</p>
+              <p>같은 계정으로 다른 태스크를 제출할때는 다시 만들지 않아도 됩니다.</p>
+            </div>
           </div>
         </div>
       </details>
-      <!-- 구분선 -->
-      <div class="border-t border-[#f2f4f6]" />
-
-      <!-- 2. 하단: GitHub에서 파일 제출하는 방법 (큰 이미지 + 단계별 설명) -->
-      <div
-        class="p-5 pt-4"
+      <details
+        class="fork-guide submit-method-guide"
         aria-labelledby="web-guide-title"
       >
-        <div class="mb-3 flex items-center justify-between gap-3">
-          <h2
-            id="web-guide-title"
-            class="text-[19px] font-bold tracking-tight text-[#191f28]"
-          >
-            태스크 제출 방법
-          </h2>
-          <span class="step-pill-counter">{{ currentStep.step }} / {{ submitSteps.length }}</span>
-          <!-- <span class="step-chip">STEP {{ currentStep.step }}</span> -->
-        </div>
-
-        <div class="grid items-center gap-7 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,0.9fr)]">
-          <!-- 왼쪽: 크게 확보된 캡처 이미지 + 하단 숫자 페이지네이션 -->
-          <div class="flex flex-col gap-3.5">
-            <button
-              type="button"
-              class="step-image-frame group"
-              :aria-label="`${currentStep.step}단계 이미지 (클릭하면 다음 단계로 이동)`"
-              @click="nextStep"
-            >
-              <img
-                v-if="!imageErrorMap[currentStep.step]"
-                :src="currentStep.image"
-                :alt="currentStep.imageAlt"
-                class="step-image"
-                @error="handleImageError(currentStep.step)"
-              />
-              <div
-                v-else
-                class="step-image-placeholder"
-              >
-                <span class="step-chip">STEP {{ currentStep.step }}</span>
-                <p class="text-sm font-bold text-[#191f28]">{{ currentStep.title }}</p>
-                <p class="text-xs text-[#6b7684]">이미지를 불러올 수 없습니다</p>
-              </div>
-
-              <span class="next-image-toast">클릭해서 다음 단계 보기</span>
-            </button>
-
-            <!-- 하단 숫자 버튼 -->
-            <div
-              class="flex items-center justify-center gap-1.5"
-              role="group"
-              aria-label="제출 단계 선택"
-            >
+        <summary>
+          <span class="file-guide-badge">제출 5단계</span>
+          <span class="fork-heading">
+            <b id="web-guide-title">태스크 제출 방법</b>
+            <small>파일 작성부터 PR 제출 확인까지 순서대로 따라 해 보세요.</small>
+          </span>
+          <AppIcon
+            name="chevron"
+            :size="18"
+          />
+        </summary>
+        <div class="submit-method-content">
+          <!-- <div class="mb-3 flex justify-end">
+            <span class="step-pill-counter">{{ currentStep.step }} / {{ submitSteps.length }}</span>
+          </div> -->
+          <div class="grid items-center gap-7 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,0.9fr)]">
+            <!-- 왼쪽: 크게 확보된 캡처 이미지 + 하단 숫자 페이지네이션 -->
+            <div class="flex flex-col gap-3.5">
               <button
                 type="button"
-                class="step-nav-arrow"
-                aria-label="이전 단계"
-                @click="prevStep"
-              >
-                ‹
-              </button>
-
-              <button
-                v-for="(item, idx) in submitSteps"
-                :key="item.step"
-                type="button"
-                :aria-pressed="currentIndex === idx"
-                :aria-label="`${item.step}단계: ${item.title}`"
-                class="step-number-btn"
-                :class="{ active: currentIndex === idx }"
-                @click="goToStep(idx)"
-              >
-                {{ item.step }}
-              </button>
-
-              <button
-                type="button"
-                class="step-nav-arrow"
-                aria-label="다음 단계"
+                class="step-image-frame group"
+                :aria-label="`${currentStep.step}단계 이미지 (클릭하면 다음 단계로 이동)`"
                 @click="nextStep"
               >
-                ›
-              </button>
-            </div>
-          </div>
-
-          <!-- 오른쪽: 단계별 설명 -->
-          <div class="flex h-full flex-col justify-between gap-5 py-1">
-            <div class="flex flex-col gap-3">
-              <div>
-                <span class="step-chip">STEP {{ currentStep.step }}</span>
-              </div>
-
-              <h3
-                class="whitespace-pre-line break-keep text-[19px] leading-snug font-bold tracking-tight text-[#191f28]"
-              >
-                {{ currentStep.title }}
-              </h3>
-
-              <p
-                class="whitespace-pre-line break-keep text-[15px] leading-[1.65] font-medium text-[#333d4b]"
-              >
-                {{ currentStep.summary }}
-              </p>
-
-              <p
-                v-if="currentStep.subNote"
-                class="whitespace-pre-line break-keep text-[13.5px] leading-relaxed text-[#6b7684]"
-              >
-                {{ currentStep.subNote }}
-              </p>
-
-              <div
-                v-if="currentStep.highlight"
-                class="step-highlight-pill mt-1"
-              >
-                <span
-                  v-if="currentStep.highlightLabel"
-                  class="text-[11px] font-semibold text-[#6b7684]"
+                <img
+                  v-if="!imageErrorMap[currentStep.step]"
+                  :src="currentStep.image"
+                  :alt="currentStep.imageAlt"
+                  class="step-image"
+                  @error="handleImageError(currentStep.step)"
+                />
+                <div
+                  v-else
+                  class="step-image-placeholder"
                 >
-                  {{ currentStep.highlightLabel }}
-                </span>
-                <code class="whitespace-pre-line text-[14px] font-bold text-[#1b64da]">
-                  {{ currentStep.highlight }}
-                </code>
+                  <span class="step-chip">STEP {{ currentStep.step }}</span>
+                  <p class="text-sm font-bold text-[#191f28]">{{ currentStep.title }}</p>
+                  <p class="text-xs text-[#6b7684]">이미지를 불러올 수 없습니다</p>
+                </div>
+
+                <span class="next-image-toast">클릭해서 다음 단계 보기</span>
+              </button>
+
+              <!-- 하단 숫자 버튼 -->
+              <div
+                class="flex items-center justify-center gap-1.5"
+                role="group"
+                aria-label="제출 단계 선택"
+              >
+                <button
+                  type="button"
+                  class="step-nav-arrow"
+                  aria-label="이전 단계"
+                  @click="prevStep"
+                >
+                  ‹
+                </button>
+
+                <button
+                  v-for="(item, idx) in submitSteps"
+                  :key="item.step"
+                  type="button"
+                  :aria-pressed="currentIndex === idx"
+                  :aria-label="`${item.step}단계: ${item.title}`"
+                  class="step-number-btn"
+                  :class="{ active: currentIndex === idx }"
+                  @click="goToStep(idx)"
+                >
+                  {{ item.step }}
+                </button>
+
+                <button
+                  type="button"
+                  class="step-nav-arrow"
+                  aria-label="다음 단계"
+                  @click="nextStep"
+                >
+                  ›
+                </button>
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-2">
-              <span class="text-xs text-[#8b95a1]">사진 클릭 시 다음 단계</span>
-              <button
-                type="button"
-                class="next-step-cta"
-                @click="nextStep"
-              >
-                {{ currentIndex === submitSteps.length - 1 ? '처음부터 다시' : '다음 단계' }}
-                <span aria-hidden="true">→</span>
-              </button>
+            <!-- 오른쪽: 단계별 설명 -->
+            <div class="flex h-full flex-col justify-between gap-5 py-1">
+              <div class="flex flex-col gap-3">
+                <div>
+                  <span class="step-chip">STEP {{ currentStep.step }}</span>
+                </div>
+
+                <h3
+                  class="whitespace-pre-line break-keep text-[19px] leading-snug font-bold tracking-tight text-[#191f28]"
+                >
+                  {{ currentStep.title }}
+                </h3>
+
+                <p
+                  class="whitespace-pre-line break-keep text-[15px] leading-[1.65] font-medium text-[#333d4b]"
+                >
+                  {{ currentStep.summary }}
+                </p>
+
+                <p
+                  v-if="currentStep.subNote"
+                  class="whitespace-pre-line break-keep text-[13.5px] leading-relaxed text-[#6b7684]"
+                >
+                  {{ currentStep.subNote }}
+                </p>
+
+                <div
+                  v-if="currentStep.highlight"
+                  class="step-highlight-pill mt-1"
+                >
+                  <span
+                    v-if="currentStep.highlightLabel"
+                    class="text-[11px] font-semibold text-[#6b7684]"
+                  >
+                    {{ currentStep.highlightLabel }}
+                  </span>
+                  <code class="whitespace-pre-line text-[14px] font-bold text-[#1b64da]">
+                    {{ currentStep.highlight }}
+                  </code>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <span class="text-xs text-[#8b95a1]">사진 클릭 시 다음 단계</span>
+                <button
+                  type="button"
+                  class="next-step-cta"
+                  @click="nextStep"
+                >
+                  {{ currentIndex === submitSteps.length - 1 ? '처음부터 다시' : '다음 단계' }}
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </details>
     </section>
 
     <p
@@ -480,6 +658,183 @@
 </template>
 
 <style scoped>
+  .submit-method-content {
+    padding: 0 18px 18px;
+  }
+  .fork-guide.submission-format-card {
+    margin: 0;
+    border-color: #e5e8eb;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .file-guide-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    line-height: 1.5;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #e8f3ff;
+    color: #1b64da;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .submission-format-card > summary .fork-heading {
+    flex: 1;
+    min-width: 0;
+  }
+  .format-option.submission-format-card,
+  .format-option.submission-format-card[open] {
+    background: #fff;
+    border-color: #dce7f5;
+  }
+  .format-option.submission-format-card:hover {
+    border-color: #9fc3f5;
+  }
+  .submission-format-card .format-tabs {
+    background: #fff;
+    border-bottom: 1px solid #e5edf8;
+    border-radius: 0;
+    padding: 0;
+    gap: 12px;
+  }
+  .submission-format-card .format-tabs button {
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+  }
+  .submission-format-card .format-tabs button.active {
+    background: #fff;
+    border-bottom-color: #3182f6;
+    box-shadow: none;
+  }
+  .submission-format-card .format-panel {
+    background: #fff;
+    border-color: #e5edf8;
+  }
+  .format-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e5e8eb;
+    border-radius: 10px;
+    background: #f9fafb;
+    color: #333d4b;
+    font-size: 14px;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+  .format-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .format-toggle:focus-visible {
+    outline: 2px solid #3182f6;
+    outline-offset: 2px;
+  }
+  .link-file-guide[open] > .format-toggle svg {
+    transform: rotate(90deg);
+  }
+  .format-toggle-content {
+    padding: 0 18px 18px;
+  }
+  .format-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: #f2f4f6;
+  }
+  .format-tabs button {
+    flex: 1;
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #6b7684;
+    cursor: pointer;
+  }
+  .format-tabs button.active {
+    background: #fff;
+    color: #1b64da;
+    box-shadow: 0 2px 6px #191f2810;
+  }
+  .format-tabs button:focus-visible,
+  .format-panel:focus-visible {
+    outline: 2px solid #3182f6;
+    outline-offset: 2px;
+  }
+  .format-panel {
+    padding: 20px;
+    border: 1px solid #e5e8eb;
+    border-radius: 12px;
+    background: #f9fafb;
+  }
+  .format-panel-heading > span {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .format-panel .guide-body {
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+  .format-panel .guide-body > p:first-child {
+    grid-column: 1 / -1;
+  }
+  .format-panel .drive-tree {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .format-panel .file-descriptions {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+  }
+  .link-file-guide {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e8eb;
+  }
+  @media (max-width: 767px) {
+    .format-tabs button {
+      padding: 10px 5px;
+      font-size: 11px;
+    }
+    .format-panel {
+      padding: 16px;
+    }
+    .format-panel .guide-body {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+  .drive-guide .guide-body {
+    min-width: 0;
+  }
+  .drive-guide .drive-tree {
+    overflow-x: auto;
+    padding: 14px;
+    font-size: 11px;
+    line-height: 1.8;
+    white-space: pre;
+  }
+  .drive-guide .drive-tree code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: inherit;
+  }
   .submission-intro {
     padding: 16px 16px 20px;
     /* background: linear-gradient(120deg, #f4f8ff, #fff); */
@@ -519,7 +874,7 @@
     color: #1b64da;
   }
   .fork-guide {
-    margin: 0 20px 20px;
+    margin: 0 20px 16px;
     border: 1px solid #e5e8eb;
     border-radius: 12px;
     background: #fff;
@@ -558,6 +913,8 @@
   .fork-heading b {
     color: #333d4b;
     font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
   }
   .fork-heading small {
     color: #8b95a1;
@@ -590,12 +947,12 @@
     line-height: 1.7;
     color: #4e5968;
   }
-  .fork-instructions p {
+  /* .fork-instructions p {
     margin-top: 12px;
     font-size: 12px;
     line-height: 1.7;
     color: #8b95a1;
-  }
+  } */
   .fork-guide summary:focus-visible,
   .step-number-btn:focus-visible,
   .next-step-cta:focus-visible {
@@ -876,5 +1233,116 @@
 
   .next-step-cta:hover {
     background: #d3e6ff;
+  }
+
+  .format-tabs button > span {
+    display: block;
+  }
+  .format-tabs button > span + span {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .file-descriptions,
+  .format-panel,
+  .fork-instructions {
+    min-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    .drive-guide {
+      padding: 16px 12px;
+    }
+    .fork-guide {
+      margin: 0 12px 16px;
+    }
+    .fork-guide > summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 18px;
+      gap: 8px 12px;
+      padding: 16px;
+      align-items: start;
+    }
+    .fork-guide > summary > .file-guide-badge {
+      grid-column: 1;
+      justify-self: start;
+      min-width: 78px;
+    }
+    .fork-guide > summary > .fork-heading {
+      grid-column: 1;
+      grid-row: 2;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .fork-guide > summary > svg {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+    .fork-heading small {
+      line-height: 1.65;
+    }
+    .format-toggle-content,
+    .submit-method-content {
+      padding: 0 12px 16px;
+    }
+    .fork-content {
+      padding: 0 12px 16px;
+      gap: 16px;
+      min-width: 0;
+    }
+    .submission-format-card .format-tabs {
+      gap: 4px;
+    }
+    .submission-format-card .format-tabs button {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 56px;
+      padding: 10px 2px;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: normal;
+    }
+    .format-tabs button > span + span {
+      font-size: 10px;
+    }
+    .format-panel {
+      padding: 12px;
+    }
+    .format-panel .guide-body {
+      gap: 12px;
+    }
+    .format-panel .file-descriptions {
+      gap: 8px;
+      overflow-wrap: anywhere;
+    }
+    .drive-guide .drive-tree {
+      max-width: 100%;
+      padding: 10px;
+    }
+    .format-panel-heading .guide-note {
+      overflow-wrap: anywhere;
+    }
+    .submit-method-content > .grid {
+      gap: 20px;
+      min-width: 0;
+    }
+    .submit-method-content > .grid > div {
+      min-width: 0;
+    }
+    .step-image-frame {
+      min-width: 0;
+    }
+    .step-number-btn,
+    .step-nav-arrow {
+      width: 36px;
+      height: 44px;
+    }
+    .step-highlight-pill {
+      overflow-wrap: anywhere;
+    }
+    .next-step-cta {
+      min-height: 44px;
+    }
   }
 </style>

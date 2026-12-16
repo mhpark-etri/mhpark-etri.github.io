@@ -39,7 +39,7 @@ const routes = [
     meta: { title: 'Submit' },
   },
   {
-    path: '/upload',
+    path: '/exkgyyb7q5c33mwh55wv',
     name: 'upload',
     component: () => import('../views/ExcelToJsonView.vue'),
     meta: { title: '엑셀 업로드' },

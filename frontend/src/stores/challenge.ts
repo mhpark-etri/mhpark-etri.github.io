@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { isRankEligible } from '../lib/resultPresentation'
 import type { WorkbookIssue } from '../lib/resultsWorkbook'
 import type { 
   AttemptResult, LeaderboardColumn, LeaderboardResult, 
@@ -151,6 +152,7 @@ export const useChallengeStore = defineStore('challenge', () => {
       }).map(item => {
         const metrics = isObject(item.metrics)
           ? Object.fromEntries(Object.entries(item.metrics).filter(([, value]) => isMetric(value))) : {}
+        if (metrics.reproduction === '확인') metrics.reproduction = 'reproduced'
         if (legacy) {
           if (typeof metrics.modelSize === 'number') metrics.communicationBytes = Math.round(metrics.modelSize * 1_000_000)
           if (typeof metrics.communication === 'number') metrics.communication /= 100
@@ -176,8 +178,11 @@ export const useChallengeStore = defineStore('challenge', () => {
           teamIds.has(item.teamId) && taskRefs.has(`${item.scenarioId}/${item.taskId}`)
         if (!valid) nextWarnings.push(`응시 결과 ${index + 1}번은 값 또는 참조가 잘못되어 제외했습니다.`)
         return valid
-      }).map(item => legacy && item.communicationSavings !== null
-        ? { ...item, communicationSavings: item.communicationSavings / 100 } : item)
+      }).map(item => ({
+        ...item,
+        measurementStatus: item.measurementStatus === '확인' ? '정상' : item.measurementStatus,
+        ...(legacy && item.communicationSavings !== null ? { communicationSavings: item.communicationSavings / 100 } : {}),
+      }))
       
       const nextUpdatedAt = boardData.updatedAt === null || isDate(boardData.updatedAt)
         ? boardData.updatedAt as string | null : null
@@ -216,7 +221,7 @@ export const useChallengeStore = defineStore('challenge', () => {
     const best = new Map<string, LeaderboardResult>()
     const source = snapshot?.leaderboard ?? results.value
     source.filter((result) =>
-      result.status === 'COMPLETED' && result.scenarioId === scenarioId && result.taskId === taskId)
+      isRankEligible(result) && result.scenarioId === scenarioId && result.taskId === taskId)
       .forEach((result) => { 
         if (!best.has(result.teamId) || result.score > best.get(result.teamId)!.score) 
           best.set(result.teamId, result) 
@@ -236,6 +241,10 @@ export const useChallengeStore = defineStore('challenge', () => {
     const source = snapshot?.attempts ?? attempts.value
     source.filter((attempt) => attempt.scenarioId === scenarioId && attempt.taskId === taskId)
       .forEach((attempt) => grouped.set(attempt.teamId, [...(grouped.get(attempt.teamId) ?? []), attempt]))
+    // Reproduction can exclude an entry before any round details are available.
+    ;(snapshot?.leaderboard ?? results.value)
+      .filter(result => result.scenarioId === scenarioId && result.taskId === taskId)
+      .forEach(result => { if (!grouped.has(result.teamId)) grouped.set(result.teamId, []) })
     return [...grouped.entries()].map(([teamId, teamAttempts]) => ({
       teamId,
       teamName: snapshot?.teams.find(team => team.teamId === teamId)?.teamName ?? teamName(teamId),

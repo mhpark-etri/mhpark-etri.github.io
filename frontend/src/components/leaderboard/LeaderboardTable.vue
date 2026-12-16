@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { formatPercent, reproductionSummary } from '../../lib/resultPresentation'
 import type { LeaderboardColumn, MetricValue, RankedResult, TaskLeaderboard } from '../../types/challenge'
 
 const props = defineProps<{ config: TaskLeaderboard; rows: RankedResult[] }>()
@@ -10,9 +11,10 @@ watch(() => props.config, () => { sortKey.value = 'score'; descending.value = tr
 function raw(row: RankedResult, key: string): MetricValue {
   if (key === 'score') return row.score
   if (key === 'team') return row.teamName
-  if (key === 'formula') return row.metrics.formula ?? row.rank
+  if (key === 'formula') return row.rank
   if (key === 'gradedAt') return row.gradedAt ?? null
   if (key === 'submittedAt') return row.submittedAt ?? null
+  if (key === 'reproduction') return reproductionSummary(row.metrics)
   return row.metrics[key] ?? null
 }
 const sortedRows = computed(() => [...props.rows].sort((a, b) => {
@@ -38,13 +40,13 @@ function display(value: MetricValue, format: LeaderboardColumn['format']) {
     return String(value)
   }
   if (format === 'score') {
-    return value.toFixed(value >= 10 ? 1 : 3)
+    return value.toFixed(props.config.title.includes('Fire Edit') && value >= 10 ? 1 : 3)
   }
   if (format === 'percent') {
-    return `${value}%`
+    return formatPercent(value)
   }
   if (format === 'seconds') {
-    return `${value} s`
+    return `${value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`
   }
   if (format === 'megabytes') {
     return `${value} MB`
@@ -68,7 +70,7 @@ function formatColumn(value: MetricValue, column: LeaderboardColumn) {
     }
   }
   if (column.key === 'gradedAt' && typeof value === 'string') {
-    return new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: '2-digit', day: '2-digit' })
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
       .format(new Date(value))
   }
   return display(value, column.format)
@@ -89,11 +91,12 @@ function formatColumn(value: MetricValue, column: LeaderboardColumn) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="row in sortedRows" :key="row.submissionId">
-            <td class="cell-rank">{{ row.rank }}</td>
+          <tr v-for="(row, index) in sortedRows" :key="row.submissionId">
+            <td class="cell-rank">{{ index + 1 }}</td>
             <td v-for="column in config.columns" :key="column.key" :class="[`cell-${column.format}`, { 'team-cell': column.key === 'team', 'cell-official': column.key === 'formula' }]">
               <template v-if="column.key === 'team'">
                 <b class="ml-2!">{{ row.teamName }}</b>
+                <small v-if="row.metrics.policyName" class="policy-name">{{ row.metrics.policyName }}</small>
               </template>
               <span v-else-if="column.format === 'status'" class="status-pill" :class="String(raw(row, column.key) ?? '').replaceAll(' ', '-')">
                 {{ display(raw(row, column.key), column.format) }}

@@ -1,6 +1,7 @@
 import { read, SSF, utils } from 'xlsx'
 import { attemptLayout } from './attemptLayout'
 import { resultColumnKey, resultSheetLayouts } from './resultsWorkbookLayout'
+import { reproductionStates, reproductionCauses } from './resultPresentation'
 import type {
   AttemptResult,
   LeaderboardResult,
@@ -15,22 +16,13 @@ const taskHeader = '시나리오 / 태스크'
 const scoreHeader = '응시 점수'
 const fireScoreHeader = 'Score'
 const submittedHeader = '제출 일시 (KST)'
-const gradedHeader = '채점 일시 (KST)'
+const gradedHeader = '채점 날짜 (KST)'
 const countHeader = '완주 / 찾음 (횟수/전체)'
 const secondsHeader = '제출 / 찾은 시각 (초)'
 const resultHeader = '결과'
 const bytesHeader = '통신량 (B)'
 const savingsHeader = '통신 절약'
-const reproductionStates = [
-  '확인',
-  '확인 중',
-  '확인 못 함',
-  '재현 안 됨',
-  '학습 완료 성능 미재현',
-  '미실시',
-  '실행 실패',
-]
-const measurementStates = ['확인', '확인 중', '확인 못 함', '다시 잼', '보류', '재현 안 됨']
+const measurementStates = ['정상', '보류']
 const legacyMetricHeaders = [
   ['과제 점수', 'taskScore'],
   ['제출 시각 (초)', 'submitTime'],
@@ -89,7 +81,7 @@ const detailMetricHeaders = [
   ['끝 시각 (초)', 'endTime', 'number'],
   ['주문 목록', 'orderList', 'text'],
   ['끝난 사유', 'finishReason', 'text'],
-  ['최소 통신 크기 (B)', 'minimumCommunicationBytes', 'integer'],
+  ['꼭 필요한 통신 크기 (B)', 'minimumCommunicationBytes', 'integer'],
   ['시나리오', 'videoScenario', 'text'],
   ['로봇뷰', 'robotView', 'text'],
   ['정합성', 'accuracy', 'score'],
@@ -167,6 +159,8 @@ function inputRows(
     headers.map((header) => [taskId ? resultColumnKey(sheetName, header) : header, header]),
   )
   const expected = new Map([...labels].map(([key, label]) => [headerKey(label), key]))
+  // Fire Edit keeps its existing timestamp input.
+  if (taskId === 'task-04') expected.set(headerKey('채점 일시 (KST)'), gradedHeader)
   if (expected.has(headerKey('제출 시각 (초)'))) {
     expected.set(headerKey('제출 시간 (초)'), expected.get(headerKey('제출 시각 (초)'))!)
   }
@@ -291,7 +285,8 @@ function rowFields(row: Row, sheet: string, issues: WorkbookIssue[]) {
     let numeric = typeof input === 'number' ? input : NaN
 
     if (typeof input === 'string') {
-      const unformatted = options.percent ? input.replace(/%$/, '').trim() : input
+      const plain = input.replace(/,(?=\d{3}(?:\D|$))/g, '')
+      const unformatted = options.percent ? plain.replace(/%$/, '').trim() : plain
       // 숫자 형식 검사 (정수, 소수, 부호 포함)
       if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(unformatted)) numeric = Number(unformatted)
     } else if (options.percent && row.cells.get(column)?.z?.includes('%')) {
@@ -346,6 +341,7 @@ function koreaTimestamp(input: unknown, date1904: boolean) {
     if (!date || date.y < 1900 || input < 1) return
     text = `${date.y}-${pad(date.m)}-${pad(date.d)}T${pad(date.H)}:${pad(date.M)}:${pad(date.S)}`
   } else if (typeof input === 'string') {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(input)) input += ' 00:00'
     // YYYY-MM-DD HH:mm(:ss) 형식으로 입력된 문자열을 ISO 8601 형식으로 변환
     const parts = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(
       input,
@@ -455,7 +451,11 @@ export function importResultsWorkbook(
       : taskName && activeTasks.get(headerKey(taskName))
     if (name && !team) fields.issue(teamHeader, `“${name}” 팀을 팀목록에 등록하세요.`)
     if (row.taskId && !task)
-      issues.push({ sheet: row.sheet!, row: row.line, message: '이 시트에 해당하는 활성 태스크를 찾을 수 없습니다.' })
+      issues.push({
+        sheet: row.sheet!,
+        row: row.line,
+        message: '이 시트에 해당하는 활성 태스크를 찾을 수 없습니다.',
+      })
     if (taskName && !task)
       fields.issue(taskHeader, `“${taskName}”은 현재 선택할 수 없는 태스크입니다.`)
     return { team, task }
@@ -490,17 +490,43 @@ export function importResultsWorkbook(
         if (v2 && key === 'submittedAt' && ['task-05', 'task-06', 'task-07'].includes(task.id))
           continue
         applicable.add(header)
-        const input = fields.value(header, v2 ? '날짜와 시간을 입력하세요.' : undefined)
+        const input = fields.value(
+          header,
+          v2
+            ? key === 'gradedAt' && !fire
+              ? '채점 날짜를 입력하세요.'
+              : '날짜와 시간을 입력하세요.'
+            : undefined,
+        )
         if (input == null || input === '') continue
         const date = koreaTimestamp(input, date1904)
-        if (date) dates[key] = date
-        else fields.issue(header, '한국 시각으로 날짜와 시간을 입력하세요. 예: 2026-11-30 15:00')
+        if (date) dates[key] = key === 'gradedAt' && !fire ? date.slice(0, 10) : date
+        else
+          fields.issue(
+            header,
+            key === 'gradedAt' && !fire
+              ? '유효한 채점 날짜를 입력하세요. 예: 2026-12-12'
+              : '한국 시각으로 날짜와 시간을 입력하세요. 예: 2026-11-30 15:00',
+          )
       }
     }
 
     // 분수 형태 횟수 (완주 / 찾음 (횟수/전체)) 파싱
     const columns = new Map(task.leaderboard.columns.map((column) => [column.key, column]))
     const metrics: Record<string, MetricValue> = {}
+    if (split && !fire) {
+      for (const header of ['정책 이름', '실패 원인', '최종 순위 확정']) applicable.add(header)
+      metrics.policyName = fields.label('정책 이름', true) ?? ''
+      const cause = fields.choice('실패 원인', reproductionCauses)
+      const finalized = fields.choice('최종 순위 확정', ['예', '아니요'], true)
+      metrics.rankingFinalized = finalized === '예'
+      if (cause) metrics.reproductionCause = cause
+      const reproduction = fields.label('재현 상태')
+      if (reproduction === 'failed' && !cause)
+        fields.issue('실패 원인', 'failed일 때 cause를 선택하세요.')
+      if (reproduction !== 'failed' && cause)
+        fields.issue('실패 원인', 'status가 failed일 때만 cause를 입력하세요.')
+    }
     const countKey = columns.has('found') ? 'found' : columns.has('runs') ? 'runs' : undefined
     if (countKey && (!row.headers || row.headers.has(countHeader))) {
       applicable.add(countHeader)
@@ -531,12 +557,17 @@ export function importResultsWorkbook(
       }
       const key = sourceKey === 'modelSize' ? 'communicationBytes' : sourceKey
       const column = columns.get(key)
-      if (!column || (header === '일관성' && !fire) || (header === '일치율 (%)' && fire)) continue
+      if (
+        (!column && key !== 'reproduction') ||
+        (header === '일관성' && !fire) ||
+        (header === '일치율 (%)' && fire)
+      )
+        continue
       applicable.add(header)
       const result =
         key === 'reproduction'
           ? fields.choice(header, reproductionStates, v2)
-          : column.format === 'text' || column.format === 'status'
+          : column?.format === 'text' || column?.format === 'status'
             ? fields.label(header, v2)
             : fields.number(header, {
                 required: v2,
@@ -553,8 +584,8 @@ export function importResultsWorkbook(
                   ].includes(key) || header === '일치율 (%)'
                     ? 0
                     : undefined,
-                max: column.format === 'percent' ? 100 : undefined,
-                percent: column.format === 'percent' || (!v2 && key === 'communication'),
+                max: column?.format === 'percent' ? 100 : undefined,
+                percent: column?.format === 'percent' || (!v2 && key === 'communication'),
               })
       if (result == null) continue
       if (typeof result === 'number' && sourceKey === 'modelSize')
@@ -600,6 +631,7 @@ export function importResultsWorkbook(
     if (!taskRef) continue
     const { id: taskId } = taskRef.task
     const { video, orders, fireSearch, hasResult, hasMapRates } = attemptLayout(taskId, !v2)
+    const held = !video && fields.label('측정 상태') === '보류'
     const usesResult = !v2 || hasResult
     const applicable = new Set<string>([teamHeader, taskHeader])
     const readNumber = (
@@ -609,12 +641,12 @@ export function importResultsWorkbook(
     ) => {
       if (!allowed) return null
       applicable.add(label)
-      return fields.number(label, { required: v2, ...options })
+      return fields.number(label, { required: v2 && !held, ...options })
     }
     const round = readNumber(!video, '회차', { required: true, integer: true, min: 1 })
     const resultColumn = v2 ? resultHeader : '완주 여부'
     if (usesResult) applicable.add(resultColumn)
-    const complete = usesResult ? fields.choice(resultColumn, ['예', '아니요'], true) : undefined
+    const complete = usesResult ? fields.choice(resultColumn, ['예', '아니요'], !held) : undefined
     const submitTimeSeconds = readNumber(usesResult, v2 ? secondsHeader : '제출 시각(초)', {
       min: 0,
     })
@@ -630,23 +662,27 @@ export function importResultsWorkbook(
     })
     const contacts = readNumber(!video, '접촉 (회)', { min: 0, integer: true })
     const taskScore = readNumber(!video, '과제 점수')
-    const savings = readNumber(!video, v2 ? savingsHeader : '통신 절약 (%)', { percent: !v2 })
+    const savings = readNumber(!video, v2 ? savingsHeader : '통신 절약 (%)', {
+      percent: !v2,
+      min: 0,
+      max: v2 ? 1 : 100,
+    })
     const communicationSavings = savings === null || v2 ? savings : savings / 100
     const finalScore = readNumber(!video, '최종 점수')
     if (!video) applicable.add('측정 상태')
-    const measurementStatus = video ? '' : fields.label('측정 상태', true)
-    if (
-      measurementStatus &&
-      !measurementStates.includes(measurementStatus) &&
-      !/^보류\s*:\s*\S/.test(measurementStatus)
-    ) {
-      fields.issue(
-        '측정 상태',
-        '지정된 측정 상태를 선택하세요. 보류 사유는 “보류: 사유”로 입력할 수 있습니다.',
-      )
-    }
+    const measurementStatus = video ? '' : fields.choice('측정 상태', measurementStates, true)
 
     const metrics: Record<string, MetricValue> = {}
+    if (split && !video) {
+      for (const header of ['보류 사유', '시도']) applicable.add(header)
+      const blockers = fields.label('보류 사유')
+      if (blockers) metrics.eligibilityBlockers = blockers
+      if (measurementStatus === '보류' && !blockers)
+        fields.issue('보류 사유', '보류 사유 코드를 입력하세요. 예: rtf_out_of_range')
+      if (measurementStatus === '정상' && blockers)
+        fields.issue('보류 사유', '정상 회차는 보류 사유를 비워주세요.')
+      metrics.trial = fields.number('시도', { required: true, integer: true, min: 1 })
+    }
     if (v2) {
       const keys = video
         ? [
@@ -667,16 +703,16 @@ export function importResultsWorkbook(
               : []),
           ]
       for (const [header, key, kind] of detailMetricHeaders) {
-        if (!keys.includes(key)) continue
+        if (!keys.includes(key) || (split && key === 'trial')) continue
         if (row.headers && !row.headers.has(header)) continue
         applicable.add(header)
         const value =
           kind === 'text'
-            ? fields.label(header, true)
+            ? fields.label(header, !held)
             : kind === 'fraction'
-              ? fields.fraction(header, true)
+              ? fields.fraction(header, !held)
               : fields.number(header, {
-                  required: true,
+                  required: !held,
                   integer: kind === 'integer',
                   min: kind === 'score' ? undefined : 0,
                 })
@@ -693,7 +729,7 @@ export function importResultsWorkbook(
     const prefix = `${teamId}-${scenarioId}-${taskId}`
     const identity = video
       ? `video-${encodeURIComponent(String(metrics.videoScenario))}/${encodeURIComponent(String(metrics.robotView))}`
-      : `r${String(round).padStart(2, '0')}${orders && metrics.trial ? `-${encodeURIComponent(String(metrics.trial))}` : ''}`
+      : `r${String(round).padStart(2, '0')}${metrics.trial ? `-${encodeURIComponent(String(metrics.trial))}` : ''}`
     const record: AttemptResult = {
       attemptId: `${prefix}-${identity}`,
       teamId,

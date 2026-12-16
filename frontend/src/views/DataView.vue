@@ -184,7 +184,7 @@
           id="simulator-setup-title"
           class="font-bold"
         >
-          <b>실행 환경 설치</b>
+          실행 환경 설치
         </h2>
         <p class="mt-1 text-sm text-(--muted)">GitHub 설치 방법에 따라 환경을 설치해주세요.</p>
       </div>

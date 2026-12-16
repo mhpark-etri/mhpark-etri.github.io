@@ -19,24 +19,69 @@
             "title": "기본 협업 지도 제작",
             "description": "공식 순위는 15회 최종 점수의 중앙값 기준입니다.",
             "columns": [
-              { "key": "team", "label": "팀", "format": "text" },
-              { "key": "score", "label": "응시 점수", "format": "score" },
-              { "key": "taskScore", "label": "과제 점수", "format": "score" },
-              { "key": "runs", "label": "완주", "format": "text" },
-              { "key": "submitTime", "label": "제출 시각", "format": "seconds" },
-              { "key": "timeScore", "label": "시간 점수", "format": "score" },
-              { "key": "exploration", "label": "탐사율", "format": "percent" },
-              { "key": "consistency", "label": "일치율", "format": "percent" },
-              { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "communication", "label": "통신 절약", "format": "number" },
-              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
-              { "key": "reproduction", "label": "재현", "format": "status" }
+              {
+                "key": "formula",
+                "label": "공식",
+                "format": "number"
+              },
+              {
+                "key": "team",
+                "label": "제출자·정책 이름",
+                "format": "text"
+              },
+              {
+                "key": "score",
+                "label": "응시 점수",
+                "format": "score"
+              },
+              {
+                "key": "taskScore",
+                "label": "과제 점수",
+                "format": "score"
+              },
+              {
+                "key": "runs",
+                "label": "완주",
+                "format": "text"
+              },
+              {
+                "key": "exploration",
+                "label": "탐사율",
+                "format": "percent"
+              },
+              {
+                "key": "communicationBytes",
+                "label": "통신량",
+                "format": "bytes"
+              },
+              {
+                "key": "collisions",
+                "label": "접촉",
+                "format": "number"
+              },
+              {
+                "key": "reproduction",
+                "label": "재현",
+                "format": "status"
+              },
+              {
+                "key": "gradedAt",
+                "label": "채점 날짜",
+                "format": "text"
+              }
             ],
-            "baseline": { "score": 1.0, "taskScore": 0.441, "communicationBytes": 17400000 }
+            "baseline": {
+              "score": 1,
+              "taskScore": 0.441,
+              "communicationBytes": 17400000
+            },
+            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
           }
         },
         {
-          "id": "task-02", "name": "사람 찾기", "status": "active",
+          "id": "task-02",
+          "name": "사람 찾기",
+          "status": "active",
           "submissionFolder": "02_collab_search",
           "download": {
             "asset": "scenario-01-task-02.zip",
@@ -44,21 +89,64 @@
           },
           "leaderboard": {
             "title": "기본 협업 사람 찾기",
-            "description": "순위는 찾은 시각이 빠른 순이며, 공식 순위는 응시 점수 기준입니다.",
+            "description": "공식 순위는 15회 최종 점수의 평균 기준입니다.",
             "columns": [
-              { "key": "formula", "label": "공식", "format": "number" },
-              { "key": "team", "label": "팀", "format": "text" },
-              { "key": "score", "label": "응시 점수", "format": "score" },
-              { "key": "taskScore", "label": "과제 점수", "format": "score" },
-              { "key": "found", "label": "찾음", "format": "text" },
-              { "key": "foundTime", "label": "찾은 시각", "format": "seconds" },
-              { "key": "timeScore", "label": "시간 점수", "format": "score" },
-              { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "communication", "label": "통신 절약", "format": "number" },
-              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
-              { "key": "reproduction", "label": "재현", "format": "status" }
+              {
+                "key": "formula",
+                "label": "공식",
+                "format": "number"
+              },
+              {
+                "key": "team",
+                "label": "제출자·정책 이름",
+                "format": "text"
+              },
+              {
+                "key": "score",
+                "label": "응시 점수",
+                "format": "score"
+              },
+              {
+                "key": "taskScore",
+                "label": "과제 점수",
+                "format": "score"
+              },
+              {
+                "key": "found",
+                "label": "찾은 회차",
+                "format": "text"
+              },
+              {
+                "key": "foundTime",
+                "label": "찾은 시각",
+                "format": "seconds"
+              },
+              {
+                "key": "communicationBytes",
+                "label": "통신량",
+                "format": "bytes"
+              },
+              {
+                "key": "collisions",
+                "label": "접촉",
+                "format": "number"
+              },
+              {
+                "key": "reproduction",
+                "label": "재현",
+                "format": "status"
+              },
+              {
+                "key": "gradedAt",
+                "label": "채점 날짜",
+                "format": "text"
+              }
             ],
-            "baseline": { "score": 0.789, "communicationBytes": 7600000 }
+            "baseline": {
+              "score": 0.789,
+              "communicationBytes": 7600000
+            },
+            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
           }
         }
       ]
@@ -70,7 +158,9 @@
       "tone": "orange",
       "tasks": [
         {
-          "id": "task-03", "name": "지도 제작", "status": "active",
+          "id": "task-03",
+          "name": "지도 제작",
+          "status": "active",
           "submissionFolder": "03_disaster_map",
           "download": {
             "asset": "scenario-02-task-03.zip",
@@ -78,26 +168,71 @@
           },
           "leaderboard": {
             "title": "재난 대응 지도 제작",
-            "description": "순위는 일치율이 높은 순이며, 공식 순위는 응시 점수 기준입니다.",
+            "description": "공식 순위는 15회 최종 점수의 중앙값 기준입니다.",
             "columns": [
-              { "key": "formula", "label": "공식", "format": "number" },
-              { "key": "team", "label": "팀", "format": "text" },
-              { "key": "score", "label": "응시 점수", "format": "score" },
-              { "key": "taskScore", "label": "과제 점수", "format": "score" },
-              { "key": "runs", "label": "완주", "format": "text" },
-              { "key": "submitTime", "label": "제출 시각", "format": "seconds" },
-              { "key": "timeScore", "label": "시간 점수", "format": "score" },
-              { "key": "exploration", "label": "탐사율", "format": "percent" },
-              { "key": "consistency", "label": "일치율", "format": "percent" },
-              { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "communication", "label": "통신 절약", "format": "number" },
-              { "key": "communicationBytes", "label": "통신량", "format": "bytes" }
+              {
+                "key": "formula",
+                "label": "공식",
+                "format": "number"
+              },
+              {
+                "key": "team",
+                "label": "제출자·정책 이름",
+                "format": "text"
+              },
+              {
+                "key": "score",
+                "label": "응시 점수",
+                "format": "score"
+              },
+              {
+                "key": "taskScore",
+                "label": "과제 점수",
+                "format": "score"
+              },
+              {
+                "key": "runs",
+                "label": "완주",
+                "format": "text"
+              },
+              {
+                "key": "exploration",
+                "label": "탐사율",
+                "format": "percent"
+              },
+              {
+                "key": "communicationBytes",
+                "label": "통신량",
+                "format": "bytes"
+              },
+              {
+                "key": "collisions",
+                "label": "접촉",
+                "format": "number"
+              },
+              {
+                "key": "reproduction",
+                "label": "재현",
+                "format": "status"
+              },
+              {
+                "key": "gradedAt",
+                "label": "채점 날짜",
+                "format": "text"
+              }
             ],
-            "baseline": { "score": 1.0, "taskScore": 0.791, "communicationBytes": 150100000 }
+            "baseline": {
+              "score": 1,
+              "taskScore": 0.791,
+              "communicationBytes": 150100000
+            },
+            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
           }
         },
         {
-          "id": "task-04", "name": "Fire Edit", "status": "active",
+          "id": "task-04",
+          "name": "Fire Edit",
+          "status": "active",
           "submissionFolder": "04_disaster_fire_edit",
           "download": {
             "asset": "scenario-02-task-04.zip",
@@ -107,90 +242,251 @@
             "title": "재난 대응 Fire Edit",
             "description": "공개 영상 3편의 화재 이미지 편집 결과를 평가합니다.",
             "columns": [
-              { "key": "team", "label": "팀", "format": "text" },
-              { "key": "accuracy", "label": "정합성", "format": "score" },
-              { "key": "consistency", "label": "일관성", "format": "score" },
-              { "key": "aesthetics", "label": "심미성", "format": "score" },
-              { "key": "score", "label": "SCORE", "format": "score" },
-              { "key": "entries", "label": "ENTRIES", "format": "number" },
-              { "key": "submittedAt", "label": "제출 일시 (KST)", "format": "text" }
+              {
+                "key": "team",
+                "label": "팀",
+                "format": "text"
+              },
+              {
+                "key": "accuracy",
+                "label": "정합성",
+                "format": "score"
+              },
+              {
+                "key": "consistency",
+                "label": "일관성",
+                "format": "score"
+              },
+              {
+                "key": "aesthetics",
+                "label": "심미성",
+                "format": "score"
+              },
+              {
+                "key": "score",
+                "label": "SCORE",
+                "format": "score"
+              },
+              {
+                "key": "entries",
+                "label": "ENTRIES",
+                "format": "number"
+              },
+              {
+                "key": "submittedAt",
+                "label": "제출 일시 (KST)",
+                "format": "text"
+              }
             ]
           }
         },
         {
-          "id": "task-05", "name": "화재 사람 찾기", "status": "active",
+          "id": "task-05",
+          "name": "화재 사람 찾기",
+          "status": "active",
           "submissionFolder": "05_disaster_rescue",
-          "download": { 
+          "download": {
             "asset": "scenario-02-task-05.zip",
             "readme": "scenario-02-task-05.md"
           },
           "leaderboard": {
             "title": "재난 대응 화재 사람 찾기",
-            "description": "응시 점수 평균을 기준으로 정렬합니다.",
+            "description": "공식 순위는 6회 최종 점수의 평균 기준입니다.",
             "columns": [
-              { "key": "formula", "label": "공식", "format": "number" },
-              { "key": "team", "label": "팀", "format": "text" },
-              { "key": "score", "label": "응시 점수", "format": "score" },
-              { "key": "taskScore", "label": "과제 점수", "format": "score" },
-              { "key": "found", "label": "찾은 사람", "format": "text" },
-              { "key": "fireRecognitionScore", "label": "화재 인식 점수", "format": "score" },
-              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
-              { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "reproduction", "label": "재현", "format": "status" },
-              { "key": "gradedAt", "label": "채점 날짜", "format": "text" }
-            ]
+              {
+                "key": "formula",
+                "label": "공식",
+                "format": "number"
+              },
+              {
+                "key": "team",
+                "label": "제출자·정책 이름",
+                "format": "text"
+              },
+              {
+                "key": "score",
+                "label": "응시 점수",
+                "format": "score"
+              },
+              {
+                "key": "taskScore",
+                "label": "과제 점수",
+                "format": "score"
+              },
+              {
+                "key": "found",
+                "label": "찾은 사람",
+                "format": "text"
+              },
+              {
+                "key": "fireRecognitionScore",
+                "label": "화재 인식 점수",
+                "format": "score"
+              },
+              {
+                "key": "communicationBytes",
+                "label": "통신량",
+                "format": "bytes"
+              },
+              {
+                "key": "collisions",
+                "label": "접촉",
+                "format": "number"
+              },
+              {
+                "key": "reproduction",
+                "label": "재현",
+                "format": "status"
+              },
+              {
+                "key": "gradedAt",
+                "label": "채점 날짜",
+                "format": "text"
+              }
+            ],
+            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
           }
         }
       ]
     },
     {
-      "id": "scenario-03", "name": "오더 피킹", "description": "창고에서 주문 상품을 집어 옮깁니다.", "tone": "violet",
+      "id": "scenario-03",
+      "name": "오더 피킹",
+      "description": "창고에서 주문 상품을 집어 옮깁니다.",
+      "tone": "violet",
       "tasks": [
         {
-          "id": "task-06", "name": "지도 제작", "status": "active",
+          "id": "task-06",
+          "name": "지도 제작",
+          "status": "active",
           "submissionFolder": "06_orderpick_map",
-          "download": { 
+          "download": {
             "asset": "scenario-03-task-06.zip",
             "readme": "scenario-03-task-06.md"
           },
           "leaderboard": {
             "title": "오더 피킹 지도 제작",
-            "description": "응시 점수 중앙값을 기준으로 정렬합니다.",
+            "description": "공식 순위는 15회 최종 점수의 중앙값 기준입니다.",
             "columns": [
-              { "key": "formula", "label": "공식", "format": "number" },
-              { "key": "team", "label": "팀", "format": "text" },
-              { "key": "score", "label": "응시 점수", "format": "score" },
-              { "key": "taskScore", "label": "과제 점수", "format": "score" },
-              { "key": "runs", "label": "완주", "format": "text" },
-              { "key": "exploration", "label": "탐사율", "format": "percent" },
-              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
-              { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "reproduction", "label": "재현", "format": "status" },
-              { "key": "gradedAt", "label": "채점 날짜", "format": "text" }
-            ]
+              {
+                "key": "formula",
+                "label": "공식",
+                "format": "number"
+              },
+              {
+                "key": "team",
+                "label": "제출자·정책 이름",
+                "format": "text"
+              },
+              {
+                "key": "score",
+                "label": "응시 점수",
+                "format": "score"
+              },
+              {
+                "key": "taskScore",
+                "label": "과제 점수",
+                "format": "score"
+              },
+              {
+                "key": "runs",
+                "label": "완주",
+                "format": "text"
+              },
+              {
+                "key": "exploration",
+                "label": "탐사율",
+                "format": "percent"
+              },
+              {
+                "key": "communicationBytes",
+                "label": "통신량",
+                "format": "bytes"
+              },
+              {
+                "key": "collisions",
+                "label": "접촉",
+                "format": "number"
+              },
+              {
+                "key": "reproduction",
+                "label": "재현",
+                "format": "status"
+              },
+              {
+                "key": "gradedAt",
+                "label": "채점 날짜",
+                "format": "text"
+              }
+            ],
+            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
           }
         },
         {
-          "id": "task-07", "name": "오더 피킹", "status": "active",
+          "id": "task-07",
+          "name": "오더 피킹",
+          "status": "active",
           "submissionFolder": "07_orderpick_orderpick",
-          "download": { 
+          "download": {
             "asset": "scenario-03-task-07.zip",
             "readme": "scenario-03-task-07.md"
           },
           "leaderboard": {
             "title": "오더 피킹",
-            "description": "잠정 순위는 응시 점수 평균을 기준으로 정렬합니다.",
+            "description": "공식 순위는 6회 최종 점수의 평균 기준입니다.",
             "columns": [
-              { "key": "team", "label": "팀", "format": "text" },
-              { "key": "score", "label": "응시 점수", "format": "score" },
-              { "key": "taskScore", "label": "과제 점수", "format": "score" },
-              { "key": "runs", "label": "끝낸 회차", "format": "text" },
-              { "key": "endTime", "label": "끝 시각", "format": "seconds" },
-              { "key": "communicationBytes", "label": "통신량", "format": "bytes" },
-              { "key": "collisions", "label": "접촉", "format": "number" },
-              { "key": "reproduction", "label": "재현", "format": "status" },
-              { "key": "gradedAt", "label": "채점 날짜", "format": "text" }
-            ]
+              {
+                "key": "formula",
+                "label": "공식",
+                "format": "number"
+              },
+              {
+                "key": "team",
+                "label": "제출자·정책 이름",
+                "format": "text"
+              },
+              {
+                "key": "score",
+                "label": "응시 점수",
+                "format": "score"
+              },
+              {
+                "key": "taskScore",
+                "label": "과제 점수",
+                "format": "score"
+              },
+              {
+                "key": "runs",
+                "label": "끝낸 회차",
+                "format": "text"
+              },
+              {
+                "key": "endTime",
+                "label": "끝 시각",
+                "format": "seconds"
+              },
+              {
+                "key": "communicationBytes",
+                "label": "통신량",
+                "format": "bytes"
+              },
+              {
+                "key": "collisions",
+                "label": "접촉",
+                "format": "number"
+              },
+              {
+                "key": "reproduction",
+                "label": "재현",
+                "format": "status"
+              },
+              {
+                "key": "gradedAt",
+                "label": "채점 날짜",
+                "format": "text"
+              }
+            ],
+            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
           }
         }
       ]

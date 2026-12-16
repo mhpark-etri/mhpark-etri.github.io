@@ -9,6 +9,7 @@
     "format:check": "prettier --check .",
     "typecheck": "vue-tsc --noEmit",
     "test:auto-refresh": "node --test scripts/auto-refresh.test.mjs",
+    "test:results": "node --test scripts/results-workbook.test.cjs",
     "build": "npm run typecheck && vite build",
     "deploy": "gh-pages -d dist",
     "preview": "vite preview --host 0.0.0.0"
