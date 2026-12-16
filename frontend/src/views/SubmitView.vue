@@ -3,10 +3,12 @@
   import { useChallengeStore } from '../stores/challenge'
   import AppIcon from '../components/ui/AppIcon.vue'
   import ScenarioCard from '../components/ui/ScenarioCard.vue'
-  import step1Img from '../assets/submit-step-1.png'
-  import step2Img from '../assets/submit-step-2.png'
-  import step3Img from '../assets/submit-step-3.png'
-  import step4Img from '../assets/submit-step-4.png'
+  import forkImg from '../assets/fork.jpg'
+  import step1Img from '../assets/submit-step-1.jpg'
+  import step2Img from '../assets/submit-step-2.jpg'
+  import step3Img from '../assets/submit-step-3.jpg'
+  import step4Img from '../assets/submit-step-4.jpg'
+  import step5Img from '../assets/submit-step-5.jpg'
 
   interface SubmitStep {
     step: number
@@ -22,55 +24,71 @@
   const store = useChallengeStore()
 
   const repository =
-    import.meta.env.VITE_GITHUB_SUBMISSION_REPOSITORY?.trim() || 'MASLeaderboard/test'
+    import.meta.env.VITE_GITHUB_SUBMISSION_REPOSITORY?.trim() || 'mhpark-etri/mhpark-etri.github.io'
   const repositoryUrl =
     repository && /^[\w.-]+\/[\w.-]+$/.test(repository) ? `https://github.com/${repository}` : ''
 
   const submitSteps: SubmitStep[] = [
     {
       step: 1,
-      title: '제출 파일을 업로드하세요.',
+      title: '제출할 링크를 파일에 입력하세요',
       summary:
-        '아래 태스크 카드에서 GitHub 제출 링크를 연 뒤,\n파일을 드래그하거나 선택해 올립니다.',
-      subNote: 'Fire Edit는 팀명.txt,\n나머지 태스크는 팀명.zip을 올립니다.',
-      highlightLabel: '업로드 파일명',
-      highlight: '팀명.zip \n Fire Edit : 팀명.txt',
+        '아래 태스크 카드에서 GitHub 제출을 누르세요.\n파일명은 태스크번호_팀명.txt로 작성하고, 본문에는 해당 태스크의 Google Drive 공유 URL을 한 줄로 입력하세요.\n입력을 마치면 Commit changes…를 누릅니다.',
+      subNote: '채점자가 결과물을 열고 다운로드할 수 있도록 dongoh@etri.re.kr 계정에 공유 권한을 부여해야 합니다.',
+      highlightLabel: '태스크 번호',
+      highlight:
+        '01: 기본 협업-지도 제작\n02: 기본 협업-사람 찾기\n03: 재난 대응-지도 제작\n04: 재난 대응-FireEdit\n05: 재난 대응-화재 사람 찾기\n06: 오더 피킹-지도 제작\n07: 오더 피킹-오더 피킹',
       image: step1Img,
-      imageAlt: '1단계: GitHub 업로드 영역에 팀명.zip 또는 팀명.txt 파일을 올리는 화면',
+      imageAlt: '1단계: 태스크번호_팀명.txt 및 구글 드라이브 공유 링크 입력 화면',
     },
     {
       step: 2,
-      title: 'Commit 제목에 팀 이름을 적으세요.',
-      summary: 'Commit changes 영역의 첫 번째 입력란에\n팀 이름만 입력합니다.',
-      subNote: '예시: team-alpha.zip을 올렸다면 team-alpha 입력',
-      highlightLabel: '입력 예시',
-      highlight: 'team-alpha',
+      title: '파일 변경을 저장하세요',
+      summary:
+        'Commit message는 자동으로 입력된 내용을 그대로 두세요.\n하단의 Propose changes를 누르면 내 Fork의 새 브랜치에 제출 파일이 저장됩니다.',
+      subNote: '다음 단계에서 원본 저장소에 PR을 보내야 제출 요청이 등록됩니다.',
+      highlightLabel: 'Commit message (수정하지 않아도 됩니다)',
+      highlight: 'Create 01_team-alpha.txt',
       image: step2Img,
-      imageAlt: '2단계: Commit changes 첫 번째 제목 입력란에 팀이름을 작성하는 화면',
+      imageAlt: '2단계: Commit message에 태스크번호_팀이름 작성 및 Propose changes 화면',
     },
     {
       step: 3,
-      title: '새 브랜치를 만들고 Propose changes를 누르세요.',
+      title: '변경 내용을 확인하세요',
       summary:
-        '두 번째 버튼(Create a new branch...)을 선택한 뒤,\n브랜치명에 팀명을 적고 초록색 버튼을 누릅니다.',
-      subNote: 'main 브랜치 직접 커밋이 아닌 새 브랜치 옵션을 선택해야 합니다.',
-      highlightLabel: '클릭 버튼',
-      highlight: 'Propose changes',
+        'Comparing changes 화면에서 제출할 파일과 링크가 맞는지 확인하세요. base repository가 원본 제출 저장소이고 base가 main인지 확인한 뒤, 초록색 Create pull request를 누릅니다.',
+      subNote:
+        'head repository는 내 Fork, compare는 파일을 저장한 브랜치입니다. 캡처의 계정명은 예시이므로 아래 원본 저장소명을 기준으로 확인하세요.',
+      highlightLabel: 'base repository → base',
+      highlight: `${repository} → main`,
       image: step3Img,
       imageAlt:
         '3단계: 새 브랜치 옵션을 선택하고 브랜치명에 팀이름을 입력한 뒤 Propose changes를 누르는 화면',
     },
     {
       step: 4,
-      title: 'PR 제목을 수정하고\n제출을 완료하세요.',
+      title: 'PR을 보내 제출을 완료하세요',
       summary:
-        'Add a title 입력란을 아래 형식에 맞게 고친 뒤,\n오른쪽 아래 Create pull request 버튼을 누르면 끝납니다.',
-      subNote: '자동으로 채워진 팀명 앞에 [시나리오_태스크]를 붙여 주세요.',
-      highlightLabel: 'PR 제목 형식',
-      highlight: '[시나리오_태스크] 팀명',
+        'Open a pull request 화면에서 제목에 태스크 번호와 팀명이 맞게 들어갔는지 확인하세요. 자동 입력된 제목을 그대로 사용해도 됩니다.\n하단의 Create pull request를 한 번 더 누르면 PR이 생성됩니다.',
+      subNote: 'PR(Pull Request)은 내 Fork의 제출 파일을 원본 저장소에 반영해 달라는 요청입니다.',
+      highlightLabel: 'PR 제목 예시',
+      highlight: 'Create 01_team-alpha.txt',
       image: step4Img,
       imageAlt:
         '4단계: Open a pull request 화면에서 제목을 작성하고 Create pull request 버튼을 누르는 화면',
+    },
+    {
+      step: 5,
+      title: '내 제출 내역을 확인하세요',
+      summary:
+        '원본 제출 저장소의 Pull requests 탭을 여세요. 목록에 내 태스크 번호와 팀명이 포함된 PR이 보이면 제출 요청이 정상적으로 등록된 것입니다.',
+      subNote:
+        'PR을 열어 Files changed에서 파일명과 링크를 다시 확인하세요. PR 생성은 제출 요청의 등록이며, 채점 완료를 의미하지는 않습니다.',
+      highlightLabel: '확인할 항목',
+      highlight: '태스크 번호 · 팀명 · 제출 링크',
+      image: step5Img,
+      imageAlt:
+        '5단계: Open a pull request 화면에서 제목을 작성하고 Create pull request 버튼을 누르는 화면',
     },
   ]
 
@@ -97,7 +115,7 @@
 
   function submissionUrl(folder?: string) {
     if (!folder) return repositoryUrl
-    return `${repositoryUrl}/upload/main/${folder.split('/').map(encodeURIComponent).join('/')}`
+    return `${repositoryUrl}/new/main/submit/${folder.split('/').map(encodeURIComponent).join('/')}`
   }
 </script>
 
@@ -133,12 +151,11 @@
       class="submit-guide flex flex-col"
       aria-label="제출 안내"
     >
-      <!-- 1. 상단: 제출 파일 형식 -->
       <div
-        class="p-6 pb-5"
+        class="p-5 pb-4"
         aria-labelledby="file-guide-title"
       >
-        <div class="mb-3.5 flex items-center justify-between gap-2">
+        <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
           <h2
             id="file-guide-title"
             class="text-[17px] font-bold tracking-tight text-[#191f28]"
@@ -149,14 +166,13 @@
             항목을 클릭하면 상세 규칙을 확인할 수 있습니다
           </span>
         </div>
-
         <div class="grid items-start gap-3 md:grid-cols-2">
           <details class="format-option">
             <summary>
               <span>
-                <span class="guide-label">Fire Edit를 제외한 태스크</span>
-                <b class="text-[15.5px] font-bold text-[#191f28]">팀명.zip</b>
-                <span class="guide-note">25 MB 초과 시 터미널에서 git push</span>
+                <span class="guide-label">파일명</span>
+                <b class="text-[15.5px] font-bold text-[#191f28]">태스크번호_팀명.txt</b>
+                <span class="guide-note">참여한 태스크마다 TXT 파일 하나</span>
               </span>
               <AppIcon
                 name="chevron"
@@ -165,24 +181,23 @@
             </summary>
             <div class="guide-body">
               <p>
-                ZIP을 내 Fork의 새 브랜치에 커밋하고, 원본 저장소의
-                <code>main</code>
-                으로 PR을 여세요.
+                태스크 번호와 팀명을 밑줄(_)로 연결하고, 확장자는
+                <code>.txt</code>
+                로 작성하세요.
               </p>
               <p>
-                ZIP이 25 MB를 넘으면 터미널에서
-                <code>git push</code>
-                하세요. 100 MB를 넘으면 운영진에게 문의하세요.
+                예: 01번 태스크에 참여한 team-alpha →
+                <code>01_team-alpha.txt</code>
               </p>
+              <p>태스크 번호는 아래 태스크 카드와 제출 안내 1단계에서 확인할 수 있습니다.</p>
             </div>
           </details>
-
-          <details class="format-option fire-edit">
+          <details class="format-option">
             <summary>
               <span>
-                <span class="guide-label">Fire Edit</span>
-                <b class="text-[15.5px] font-bold text-[#191f28]">팀명.txt</b>
-                <span class="guide-note">Google Drive 폴더 URL 한 줄</span>
+                <span class="guide-label">파일 내용</span>
+                <b class="text-[15.5px] font-bold text-[#191f28]">Google Drive 공유 URL</b>
+                <span class="guide-note">해당 태스크의 결과물 링크 한 줄</span>
               </span>
               <AppIcon
                 name="chevron"
@@ -190,46 +205,78 @@
               />
             </summary>
             <div class="guide-body">
-              <p>Drive에 아래 구조로 올리고 채점자의 다운로드 권한을 확인하세요.</p>
-              <p>
-                폴더 공유 URL을
-                <code>팀명.txt</code>
-                에 넣어
-                <code>[시나리오_태스크] 팀명</code>
-                으로 PR을 여세요.
-              </p>
-              <pre class="overflow-x-auto rounded-lg p-3 text-xs"><code>TEAM_20261120/
-  ├── log.txt    프레임별 처리 시간 6,705줄
-  ├── frames.zip 편집된 프레임 6,705장 (약 9 GB)
-  └── readme.md  팀 이름, 모델 설명, 사용 GPU</code></pre>
-              <p>
-                로그 한 줄 예시
-                <code>sp1_r1 000000 0.5120</code>
-              </p>
+              <p>결과물을 Google Drive에 올린 뒤, 공유 URL을 TXT 파일 본문에 한 줄로 입력하세요.</p>
+              <p>채점자가 결과물을 열고 다운로드할 수 있도록 <b>dongoh@etri.re.kr</b> 계정에 공유 권한을 부여해야 합니다.</p>
             </div>
           </details>
         </div>
       </div>
-
+      <details class="fork-guide">
+        <summary>
+          <span class="fork-badge">처음 한 번만</span>
+          <span class="fork-heading">
+            <b>사전 준비 · GitHub Fork 만들기</b>
+            <small>이미 Fork가 있다면 바로 아래 제출 단계로 이동하세요.</small>
+          </span>
+          <AppIcon
+            name="chevron"
+            :size="18"
+          />
+        </summary>
+        <div class="fork-content">
+          <img
+            :src="forkImg"
+            alt="GitHub Fork 생성 화면 하단의 Create fork 버튼"
+            class="fork-image"
+          />
+          <div class="fork-instructions">
+            <h3>내 계정에 제출 저장소를 복사하세요</h3>
+            <ol>
+              <li>
+                아래 버튼으로 Fork 생성 페이지를 엽니다. GitHub 로그인이 필요하면 먼저 로그인하세요.
+              </li>
+              <li>
+                Owner가 내 계정인지 확인하고, 하단의
+                <strong>Create fork</strong>
+                를 누르세요.
+              </li>
+              <li>생성이 끝나면 이 페이지로 돌아와 아래 제출 단계를 진행하세요.</li>
+            </ol>
+            <a
+              :href="repositoryUrl + '/fork'"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="next-step-cta"
+            >
+              Fork 만들기 ↗
+            </a>
+            <p>
+              Fork는 원본 저장소를 내 계정에 복사하는 기능입니다. 같은 계정으로 다른 태스크를 제출할
+              때는 다시 만들지 않아도 됩니다.
+            </p>
+          </div>
+        </div>
+      </details>
       <!-- 구분선 -->
       <div class="border-t border-[#f2f4f6]" />
 
       <!-- 2. 하단: GitHub에서 파일 제출하는 방법 (큰 이미지 + 단계별 설명) -->
       <div
-        class="p-6 pt-5"
+        class="p-5 pt-4"
         aria-labelledby="web-guide-title"
       >
-        <div class="mb-5 flex items-center justify-between gap-3">
+        <div class="mb-3 flex items-center justify-between gap-3">
           <h2
             id="web-guide-title"
             class="text-[19px] font-bold tracking-tight text-[#191f28]"
           >
-            GitHub에서 파일 제출하는 방법
+            태스크 제출 방법
           </h2>
           <span class="step-pill-counter">{{ currentStep.step }} / {{ submitSteps.length }}</span>
+          <!-- <span class="step-chip">STEP {{ currentStep.step }}</span> -->
         </div>
 
-        <div class="grid items-center gap-7 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <div class="grid items-center gap-7 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,0.9fr)]">
           <!-- 왼쪽: 크게 확보된 캡처 이미지 + 하단 숫자 페이지네이션 -->
           <div class="flex flex-col gap-3.5">
             <button
@@ -260,7 +307,7 @@
             <!-- 하단 숫자 버튼 -->
             <div
               class="flex items-center justify-center gap-1.5"
-              role="tablist"
+              role="group"
               aria-label="제출 단계 선택"
             >
               <button
@@ -276,8 +323,7 @@
                 v-for="(item, idx) in submitSteps"
                 :key="item.step"
                 type="button"
-                role="tab"
-                :aria-selected="currentIndex === idx"
+                :aria-pressed="currentIndex === idx"
                 :aria-label="`${item.step}단계: ${item.title}`"
                 class="step-number-btn"
                 :class="{ active: currentIndex === idx }"
@@ -410,9 +456,7 @@
             <span>
               <b class="font-bold">{{ task.name }}</b>
               <span class="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <small :class="{ 'txt-badge': task.id === 'task-04' }">
-                  {{ task.id === 'task-04' ? 'TXT' : 'ZIP' }}
-                </small>
+                <small class="txt-badge">{{ task.id.replace('task-', '') }}</small>
                 <small>
                   {{
                     !repositoryUrl
@@ -436,6 +480,147 @@
 </template>
 
 <style scoped>
+  .submission-intro {
+    padding: 16px 16px 20px;
+    /* background: linear-gradient(120deg, #f4f8ff, #fff); */
+  }
+  .submission-intro h2 {
+    /* margin: 12px 0 8px; */
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: #191f28;
+  }
+  .submission-intro p {
+    max-width: 740px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: #6b7684;
+    word-break: keep-all;
+  }
+  .submission-format {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    margin: 20px 0 12px;
+  }
+  .submission-format > div {
+    display: grid;
+    gap: 6px;
+  }
+  .submission-format span {
+    font-size: 12px;
+    color: #6b7684;
+  }
+  .submission-format code,
+  .submission-format b {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1b64da;
+  }
+  .fork-guide {
+    margin: 0 20px 20px;
+    border: 1px solid #e5e8eb;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .fork-guide summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .fork-guide summary::-webkit-details-marker {
+    display: none;
+  }
+  .fork-guide summary > svg {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .fork-guide[open] summary > svg {
+    transform: rotate(90deg);
+  }
+  .fork-badge {
+    background: #eaf7f2;
+    color: #16805d;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .fork-heading {
+    display: grid;
+    gap: 4px;
+  }
+  .fork-heading b {
+    color: #333d4b;
+    font-size: 14px;
+  }
+  .fork-heading small {
+    color: #8b95a1;
+    font-size: 12px;
+  }
+  .fork-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 0 18px 18px;
+    align-items: center;
+  }
+  .fork-image {
+    width: 100%;
+    border: 1px solid #eef0f3;
+    border-radius: 8px;
+  }
+  .fork-instructions h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #191f28;
+  }
+  .fork-instructions ol {
+    list-style: decimal;
+    padding-left: 20px;
+    margin: 14px 0;
+    display: grid;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #4e5968;
+  }
+  .fork-instructions p {
+    margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #8b95a1;
+  }
+  .fork-guide summary:focus-visible,
+  .step-number-btn:focus-visible,
+  .next-step-cta:focus-visible {
+    outline: 2px solid #3182f6;
+    outline-offset: 3px;
+  }
+  @media (max-width: 767px) {
+    .submission-intro {
+      padding: 20px;
+    }
+    .submission-intro h2 {
+      font-size: 21px;
+    }
+    .fork-content {
+      grid-template-columns: 1fr;
+    }
+    .fork-guide summary {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .fork-heading {
+      flex: 1;
+      min-width: 160px;
+    }
+  }
   .guide-body code,
   .guide-body pre {
     background-color: #ffffff;
@@ -446,7 +631,7 @@
   }
 
   .download-task-link .txt-badge {
-    background: #fff0e8;
+    background: #e8f3ff;
   }
 
   .submit-guide {

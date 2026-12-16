@@ -94,7 +94,7 @@
 <a name="mas-task-catalog"></a>
 
 <details>
-<summary><strong>전체 태스크 구성 보기 · 01—07</strong></summary>
+<summary><strong>전체 태스크 구성 보기</strong></summary>
 
 | 번호 | 시나리오  | 태스크         |
 | :--: | --------- | -------------- |

@@ -15,13 +15,6 @@
         <h1><strong>Challenge Overview</strong></h1>
         <p class="font-medium">2026 로봇 해커톤 리더보드입니다.</p>
       </div>
-      <div class="event-card">
-        <span class="live-dot"></span>
-        <div>
-          <b>대회 운영 중</b>
-          <small>2026.12.24 ~ 2026.12.25</small>
-        </div>
-      </div>
     </section>
     <p
       v-if="store.loading"
