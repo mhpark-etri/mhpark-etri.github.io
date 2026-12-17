@@ -171,7 +171,6 @@
       ]
     }
     const columns = [column('회차', (row) => row.round ?? '—')]
-    if (!layout.value.orders) columns.push(column('시도', (row) => metric(row, 'trial')))
     if (showsResult.value) columns.push(column(layout.value.resultLabel, formatResult))
     if (layout.value.fireSearch) {
       columns.push(

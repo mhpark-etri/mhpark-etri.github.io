@@ -17,6 +17,8 @@
 
   let downloadTrigger: HTMLElement | null = null
   const releaseRepository = import.meta.env.VITE_GITHUB_RELEASE_REPOSITORY
+  const fireEditDataAsset =
+    import.meta.env.VITE_FIRE_EDIT_DATA_ASSET?.trim() || 'fire_edit_videos_1209.zip'
   const releaseTag = import.meta.env.VITE_GITHUB_RELEASE_TAG
   const useLatestRelease = releaseTag === 'latest'
   const releasePageUrl =
@@ -263,14 +265,20 @@
               >
                 <small>실행 방법</small>
               </RouterLink>
-              <a
+              <component
+                :is="releasePageUrl ? 'a' : 'button'"
                 v-if="scenario.id === 'scenario-02' && task.id === 'task-04'"
-                href="https://github.com/MASLeaderboard/MASLeaderboard.github.io/releases/download/download/fire_edit_videos_1209.zip"
+                :href="releasePageUrl ? releaseDownloadUrl(fireEditDataAsset) : undefined"
+                :type="releasePageUrl ? undefined : 'button'"
+                :aria-busy="checkingAsset === fireEditDataAsset"
+                @click.prevent="downloadAsset(scenario.name, task.name, fireEditDataAsset, $event)"
                 class="download-task-link data-action"
                 aria-label="Fire Edit DATA 다운로드"
               >
-                <small>DATA 다운로드</small>
-              </a>
+                <small>
+                  {{ checkingAsset === fireEditDataAsset ? '파일 확인 중…' : 'DATA 다운로드' }}
+                </small>
+              </component>
               <component
                 :is="releasePageUrl ? 'a' : 'button'"
                 :href="releasePageUrl ? releaseDownloadUrl(task.download.asset) : undefined"

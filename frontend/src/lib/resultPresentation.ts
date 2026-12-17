@@ -49,8 +49,7 @@ export function reproductionDetail(metrics: Record<string, MetricValue>) {
 export function reproductionBlocker(metrics: Record<string, MetricValue>) {
   if (
     reproductionStatus(metrics) === 'not_reproduced' ||
-    (reproductionStatus(metrics) === 'failed' &&
-      ['participant_code', 'budget'].includes(reproductionCause(metrics)))
+    reproductionStatus(metrics) === 'failed'
   ) {
     return 'reproduction_failed'
   }
@@ -66,7 +65,12 @@ export function isRankEligible(result: LeaderboardResult) {
   )
 }
 
-// Stored percentages use 0–100, matching the operator's (%) input columns.
+// JSON retains percentage points (0–100); workbook ratios are converted on import.
+export function ratioToPercent(value: number) {
+  const [mantissa, exponent = '0'] = String(value).split('e')
+  return Number(`${mantissa}e${Number(exponent) + 2}`)
+}
+
 export function formatPercent(value: number) {
   const fraction = String(value).includes('e-') ? '' : (String(value).split('.')[1] ?? '')
   return `${Math.trunc(value)}.${fraction.slice(0, 2).padEnd(2, '0')} %`

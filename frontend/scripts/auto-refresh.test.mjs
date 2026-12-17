@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { createPinia } from 'pinia'
 
-test('ranking selects the best eligible entry and details retain excluded entries without rounds', async () => {
+test('ranking retains the best entry and marks official exclusions without removing rows', async () => {
   const server = await createServer({ server: { middlewareMode: true } })
   try {
     const { useChallengeStore } = await server.ssrLoadModule('/src/stores/challenge.ts')
@@ -34,12 +34,20 @@ test('ranking selects the best eligible entry and details retain excluded entrie
     }
     assert.deepEqual(
       store.ranked('scenario-01', 'task-01', snapshot).map((r) => r.submissionId),
-      ['b-pending', 'a-ok'],
+      ['a-fail', 'b-pending'],
+    )
+    assert.deepEqual(
+      store.ranked('scenario-01', 'task-01', snapshot).map((r) => r.rank),
+      [0, 1],
     )
     snapshot.leaderboard[2].metrics.rankingFinalized = true
     assert.deepEqual(
       store.ranked('scenario-01', 'task-01', snapshot).map((r) => r.submissionId),
-      ['a-ok'],
+      ['a-fail', 'b-pending'],
+    )
+    assert.deepEqual(
+      store.ranked('scenario-01', 'task-01', snapshot).map((r) => r.rank),
+      [0, 0],
     )
     assert.equal(store.attemptsByTask('scenario-01', 'task-01', snapshot).length, 2)
   } finally {

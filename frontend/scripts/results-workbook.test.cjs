@@ -7,9 +7,12 @@ const xlsx = require('xlsx')
 
 require.extensions['.ts'] = (module, file) =>
   module._compile(
-    ts.transpileModule(fs.readFileSync(file, 'utf8'), {
-      compilerOptions: { module: ts.ModuleKind.CommonJS },
-    }).outputText,
+    ts.transpileModule(
+      fs.readFileSync(file, 'utf8').replaceAll('import.meta.env.BASE_URL', '"/"'),
+      {
+        compilerOptions: { module: ts.ModuleKind.CommonJS },
+      },
+    ).outputText,
     file,
   )
 
@@ -19,6 +22,7 @@ const { scenarios } = require('../public/data/tasks.json')
 const template = xlsx.readFile(path.join(__dirname, '../public/templates/results.xlsx'))
 const {
   formatPercent,
+  ratioToPercent,
   reproductionBlocker,
   reproductionDetail,
   reproductionSummary,
@@ -61,17 +65,94 @@ test('percentage display truncates at the 95% threshold', () => {
   assert.equal(formatPercent(94.99999999999999), '94.99 %')
 })
 
+test('decimal workbook rates are converted once and truncated in both tables', () => {
+  for (const [ratio, display] of [
+    [0.94996, '94.99 %'],
+    [0.95, '95.00 %'],
+    [0.29, '29.00 %'],
+    [0, '0.00 %'],
+    [1, '100.00 %'],
+    [0.9499999999999999, '94.99 %'],
+  ]) {
+    for (const percentFormat of [false, true]) {
+      const w = structuredClone(template)
+      for (const name of ['리더_기본협업_지도제작', '상세_기본협업_지도제작']) {
+        setRow(w, name, 8, { '탐사율 (%)': ratio, '일치율 (%)': ratio })
+        if (percentFormat)
+          for (const [address, cell] of Object.entries(w.Sheets[name])) {
+            if (/^[A-Z]+7$/.test(address) && ['탐사율 (%)', '일치율 (%)'].includes(cell.v))
+              w.Sheets[name][address.replace(/7$/, '8')].z = '0.00%'
+          }
+      }
+      const r = convertWorkbook(w)
+      assert.deepEqual(r.issues, [])
+      assert.equal(formatPercent(r.snapshot.leaderboard[0].metrics.exploration), display)
+      assert.equal(formatPercent(r.snapshot.attempts[0].explorationRate), display)
+      assert.equal(formatPercent(r.snapshot.attempts[0].consistencyRate), display)
+      assert.equal(r.snapshot.attempts[0].explorationRate, ratioToPercent(ratio))
+    }
+  }
+  const w = structuredClone(template)
+  setRow(w, '상세_기본협업_지도제작', 8, { '탐사율 (%)': 94.996 })
+  assert(convertWorkbook(w).issues.some((i) => i.column === '탐사율 (%)'))
+})
+
+test('only order picking details contain a trial column', () => {
+  for (const [name, layout] of Object.entries(resultSheetLayouts)) {
+    if (!name.startsWith('상세_')) continue
+    assert.equal(layout.headers.includes('시도'), layout.taskId === 'task-07')
+    const headers = Object.entries(template.Sheets[name])
+      .filter(([a]) => /^[A-Z]+7$/.test(a))
+      .map(([, c]) => c.v)
+    assert.equal(headers.includes('시도'), layout.taskId === 'task-07')
+  }
+})
+
+test('failed entries stay in general ranking without consuming official ranks', () => {
+  const { createPinia, setActivePinia } = require('pinia')
+  const { useChallengeStore } = require('../src/stores/challenge.ts')
+  setActivePinia(createPinia())
+  const store = useChallengeStore()
+  const make = (teamId, score, reproduction) => ({
+    submissionId: teamId,
+    teamId,
+    scenarioId: 'scenario-01',
+    taskId: 'task-01',
+    score,
+    status: 'COMPLETED',
+    metrics: { reproduction },
+  })
+  const snapshot = {
+    leaderboard: [
+      make('failed', 100, 'failed'),
+      make('ok', 90, 'reproduced'),
+      make('miss', 85, 'not_reproduced'),
+      make('tie', 90, 'reproduced'),
+      make('next', 80, 'reproduced'),
+    ],
+    teams: [],
+    attempts: [],
+  }
+  const rows = store.ranked('scenario-01', 'task-01', snapshot)
+  assert.equal(rows.length, 5)
+  assert.equal(rows.find((r) => r.teamId === 'failed').rank, 0)
+  assert.equal(rows.find((r) => r.teamId === 'miss').rank, 0)
+  assert.equal(rows.find((r) => r.teamId === 'ok').rank, 1)
+  assert.equal(rows.find((r) => r.teamId === 'tie').rank, 1)
+  assert.equal(rows.find((r) => r.teamId === 'next').rank, 3)
+})
+
 test('reproduction outcomes and final ranking exclusions', () => {
   const cases = [
     ['reproduced', undefined, false, '', '재현 확인'],
     ['not_run', undefined, false, '', '미실시'],
-    ['failed', 'operator_resource', false, '', '실행 실패(운영 자원)'],
-    ['failed', 'unconfirmed', false, '', '실행 실패(원인 확인 전)'],
+    ['failed', 'operator_resource', false, 'reproduction_failed', '실행 실패(운영 자원)'],
+    ['failed', 'unconfirmed', false, 'reproduction_failed', '실행 실패(원인 확인 전)'],
     ['failed', 'participant_code', false, 'reproduction_failed', '실행 실패(제출자 코드)'],
     ['failed', 'budget', false, 'reproduction_failed', '실행 실패(한도 초과)'],
     ['not_reproduced', undefined, false, 'reproduction_failed', '학습 완료·성능 미재현'],
     ['not_run', undefined, true, 'reproduction_pending', '미실시'],
-    ['failed', 'operator_resource', true, 'reproduction_pending', '실행 실패(운영 자원)'],
+    ['failed', 'operator_resource', true, 'reproduction_failed', '실행 실패(운영 자원)'],
     ['reproduced', undefined, true, '', '재현 확인'],
   ]
   for (const [state, cause, finalized, blocker, label] of cases) {
@@ -96,7 +177,7 @@ test('reproduction outcomes and final ranking exclusions', () => {
   }
 })
 
-test('held run can omit unavailable metrics, retry shares round, valid zero remains normal', () => {
+test('held run can omit unavailable metrics, valid zero remains normal', () => {
   const w = structuredClone(template)
   const name = '상세_기본협업_지도제작'
   setRow(w, '리더_기본협업_지도제작', 8)
@@ -110,14 +191,14 @@ test('held run can omit unavailable metrics, retry shares round, valid zero rema
     '측정 상태': '보류',
     '보류 사유': 'rtf_out_of_range, contact_incomplete',
   })
-  setRow(w, name, 9, { 시도: 2, '과제 점수': 0, '최종 점수': 0, 완주: '아니요' })
+  setRow(w, name, 9, { 회차: 2, '과제 점수': 0, '최종 점수': 0, 완주: '아니요' })
   const result = convertWorkbook(w)
   assert.deepEqual(result.issues, [])
   assert.equal(result.snapshot.attempts.length, 2)
   assert.equal(result.snapshot.attempts[0].finalScore, null)
   assert.equal(result.snapshot.attempts[1].finalScore, 0)
   assert.equal(result.snapshot.attempts[1].measurementStatus, '정상')
-  setRow(w, name, 10, { 시도: 2 })
+  setRow(w, name, 10, { 회차: 2 })
   assert(convertWorkbook(w).issues.some((i) => /중복/.test(i.message)))
 })
 

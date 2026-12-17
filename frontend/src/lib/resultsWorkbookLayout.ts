@@ -120,7 +120,6 @@ export const resultSheetLayouts = {
     headers: [
       '팀명',
       '회차',
-      '시도',
       '완주',
       '제출 시각 (초)',
       '탐사율 (%)',
@@ -140,7 +139,6 @@ export const resultSheetLayouts = {
     headers: [
       '팀명',
       '회차',
-      '시도',
       '찾음',
       '찾은 시각 (초)',
       '접촉 (회)',
@@ -158,7 +156,6 @@ export const resultSheetLayouts = {
     headers: [
       '팀명',
       '회차',
-      '시도',
       '완주',
       '제출 시각 (초)',
       '탐사율 (%)',
@@ -182,7 +179,6 @@ export const resultSheetLayouts = {
     headers: [
       '팀명',
       '회차',
-      '시도',
       '찾은 사람 (횟수/전체)',
       '화재 인식 점수',
       '사람 보고 점수',
@@ -202,7 +198,6 @@ export const resultSheetLayouts = {
     headers: [
       '팀명',
       '회차',
-      '시도',
       '완주',
       '제출 시각 (초)',
       '탐사율 (%)',

@@ -71,11 +71,12 @@
               }
             ],
             "baseline": {
-              "score": 1,
-              "taskScore": 0.441,
-              "communicationBytes": 17400000
+              "taskScore": 0.8349,
+              "communicationBytes": 23863183,
+              "requiredCommunicationBytes": 52067,
+              "measuredRuns": 5
             },
-            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
+            "note": "실행 실패 및 성능 미재현은 일반 순위에 남고 공식 순위에는 순위에서 뺌으로 표시됩니다. 확인 전 응시는 최종 순위 확정 시 공식 순위에서 제외합니다."
           }
         },
         {
@@ -143,10 +144,12 @@
               }
             ],
             "baseline": {
-              "score": 0.789,
-              "communicationBytes": 7600000
+              "taskScore": "쓰지 않음",
+              "communicationBytes": 19843118,
+              "requiredCommunicationBytes": 82,
+              "measuredRuns": 6
             },
-            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
+            "note": "실행 실패 및 성능 미재현은 일반 순위에 남고 공식 순위에는 순위에서 뺌으로 표시됩니다. 확인 전 응시는 최종 순위 확정 시 공식 순위에서 제외합니다."
           }
         }
       ]
@@ -222,11 +225,12 @@
               }
             ],
             "baseline": {
-              "score": 1,
-              "taskScore": 0.791,
-              "communicationBytes": 150100000
+              "taskScore": 0.7731,
+              "communicationBytes": 141011920,
+              "requiredCommunicationBytes": 171256,
+              "measuredRuns": 3
             },
-            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
+            "note": "실행 실패 및 성능 미재현은 일반 순위에 남고 공식 순위에는 순위에서 뺌으로 표시됩니다. 확인 전 응시는 최종 순위 확정 시 공식 순위에서 제외합니다."
           }
         },
         {
@@ -344,7 +348,13 @@
                 "format": "text"
               }
             ],
-            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
+            "note": "실행 실패 및 성능 미재현은 일반 순위에 남고 공식 순위에는 순위에서 뺌으로 표시됩니다. 확인 전 응시는 최종 순위 확정 시 공식 순위에서 제외합니다.",
+            "baseline": {
+              "taskScore": "쓰지 않음",
+              "communicationBytes": 28916105,
+              "requiredCommunicationBytes": 168,
+              "measuredRuns": 6
+            }
           }
         }
       ]
@@ -419,7 +429,13 @@
                 "format": "text"
               }
             ],
-            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
+            "note": "실행 실패 및 성능 미재현은 일반 순위에 남고 공식 순위에는 순위에서 뺌으로 표시됩니다. 확인 전 응시는 최종 순위 확정 시 공식 순위에서 제외합니다.",
+            "baseline": {
+              "taskScore": 0.69,
+              "communicationBytes": 71822575,
+              "requiredCommunicationBytes": 294835,
+              "measuredRuns": 3
+            }
           }
         },
         {
@@ -486,7 +502,13 @@
                 "format": "text"
               }
             ],
-            "note": "재현 실패 응시는 순위에서 제외합니다. 확인 전 응시는 임시로 반영하며 최종 순위 확정 시 제외합니다."
+            "note": "실행 실패 및 성능 미재현은 일반 순위에 남고 공식 순위에는 순위에서 뺌으로 표시됩니다. 확인 전 응시는 최종 순위 확정 시 공식 순위에서 제외합니다.",
+            "baseline": {
+              "taskScore": "쓰지 않음",
+              "communicationBytes": 16051,
+              "requiredCommunicationBytes": "회차마다 계산",
+              "measuredRuns": 6
+            }
           }
         }
       ]

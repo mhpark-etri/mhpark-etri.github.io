@@ -1,7 +1,7 @@
 import { read, SSF, utils } from 'xlsx'
 import { attemptLayout } from './attemptLayout'
 import { resultColumnKey, resultSheetLayouts } from './resultsWorkbookLayout'
-import { reproductionStates, reproductionCauses } from './resultPresentation'
+import { reproductionStates, reproductionCauses, ratioToPercent } from './resultPresentation'
 import type {
   AttemptResult,
   LeaderboardResult,
@@ -277,6 +277,7 @@ function rowFields(row: Row, sheet: string, issues: WorkbookIssue[]) {
       integer?: boolean
       min?: number
       percent?: boolean
+      ratio?: boolean
       max?: number
     } = {},
   ) {
@@ -289,7 +290,7 @@ function rowFields(row: Row, sheet: string, issues: WorkbookIssue[]) {
       const unformatted = options.percent ? plain.replace(/%$/, '').trim() : plain
       // 숫자 형식 검사 (정수, 소수, 부호 포함)
       if (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(unformatted)) numeric = Number(unformatted)
-    } else if (options.percent && row.cells.get(column)?.z?.includes('%')) {
+    } else if (options.percent && !options.ratio && row.cells.get(column)?.z?.includes('%')) {
       numeric = Number((numeric * 100).toPrecision(15))
     }
 
@@ -584,10 +585,15 @@ export function importResultsWorkbook(
                   ].includes(key) || header === '일치율 (%)'
                     ? 0
                     : undefined,
-                max: column?.format === 'percent' ? 100 : undefined,
+                max: column?.format === 'percent' ? 1 : undefined,
+                ratio: column?.format === 'percent',
                 percent: column?.format === 'percent' || (!v2 && key === 'communication'),
               })
       if (result == null) continue
+      if (typeof result === 'number' && column?.format === 'percent') {
+        metrics[key] = ratioToPercent(result)
+        continue
+      }
       if (typeof result === 'number' && sourceKey === 'modelSize')
         metrics[key] = Math.round(result * 1_000_000)
       else if (typeof result === 'number' && !v2 && key === 'communication')
@@ -652,13 +658,15 @@ export function importResultsWorkbook(
     })
     const explorationRate = readNumber(!v2 || hasMapRates, '탐사율 (%)', {
       percent: true,
+      ratio: true,
       min: 0,
-      max: 100,
+      max: 1,
     })
     const consistencyRate = readNumber(!v2 || hasMapRates, '일치율 (%)', {
       percent: true,
+      ratio: true,
       min: 0,
-      max: 100,
+      max: 1,
     })
     const contacts = readNumber(!video, '접촉 (회)', { min: 0, integer: true })
     const taskScore = readNumber(!video, '과제 점수')
@@ -674,14 +682,17 @@ export function importResultsWorkbook(
 
     const metrics: Record<string, MetricValue> = {}
     if (split && !video) {
-      for (const header of ['보류 사유', '시도']) applicable.add(header)
+      applicable.add('보류 사유')
       const blockers = fields.label('보류 사유')
       if (blockers) metrics.eligibilityBlockers = blockers
       if (measurementStatus === '보류' && !blockers)
         fields.issue('보류 사유', '보류 사유 코드를 입력하세요. 예: rtf_out_of_range')
       if (measurementStatus === '정상' && blockers)
         fields.issue('보류 사유', '정상 회차는 보류 사유를 비워주세요.')
-      metrics.trial = fields.number('시도', { required: true, integer: true, min: 1 })
+      if (orders) {
+        applicable.add('시도')
+        metrics.trial = fields.number('시도', { required: true, integer: true, min: 1 })
+      }
     }
     if (v2) {
       const keys = video
@@ -738,8 +749,8 @@ export function importResultsWorkbook(
       round,
       completed: complete === undefined ? null : complete === '예',
       submitTimeSeconds,
-      explorationRate,
-      consistencyRate,
+      explorationRate: explorationRate === null ? null : ratioToPercent(explorationRate),
+      consistencyRate: consistencyRate === null ? null : ratioToPercent(consistencyRate),
       contacts,
       taskScore,
       communicationSavings,
