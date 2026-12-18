@@ -11,8 +11,7 @@ const routes = [
   {
     path: '/leaderboard/task-allocation',
     name: 'leaderboard-allocation',
-    component: () => import('../views/LeaderboardView.vue'),
-    meta: { title: '작업 분할 순위표' },
+    redirect: '/leaderboard',
   },
   {
     path: '/leaderboard/:scenarioId?/:taskId?',

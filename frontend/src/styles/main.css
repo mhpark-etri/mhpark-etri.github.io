@@ -864,7 +864,8 @@ h3 {
   gap: 8px;
   border-bottom: 1px solid var(--line);
 }
-.scenario-tabs button {
+.scenario-tabs button,
+.scenario-tabs a {
   background: transparent;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -873,6 +874,7 @@ h3 {
   font-weight: 700;
   color: var(--muted);
   cursor: pointer;
+  text-decoration: none;
 }
 .scenario-tabs button.active {
   color: var(--blue);
@@ -2098,7 +2100,8 @@ h3 {
   .scenario-tabs {
     overflow-x: auto;
   }
-  .scenario-tabs button {
+  .scenario-tabs button,
+  .scenario-tabs a {
     padding: 13px 14px;
     white-space: nowrap;
   }

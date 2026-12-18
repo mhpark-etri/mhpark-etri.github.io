@@ -1,8 +1,5 @@
 <script setup lang="ts">
   import AppIcon from '../ui/AppIcon.vue'
-  import { useRoute } from 'vue-router'
-
-  const route = useRoute()
 
   const logoUrl = `${import.meta.env.BASE_URL}branding/mas4jnp-logo-transparent.png`
 
@@ -39,7 +36,6 @@
         <RouterLink
           v-for="item in nav"
           :key="item.to"
-          :class="{ 'router-link-active': item.to === '/leaderboard' && route.name === 'leaderboard-allocation' }"
           :to="item.to">
           <AppIcon :name="item.icon" />{{ item.label }}
         </RouterLink>
