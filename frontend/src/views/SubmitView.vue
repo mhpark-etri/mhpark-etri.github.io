@@ -71,8 +71,7 @@
         '본문에 해당 태스크의 Google Drive 공유 URL을 한 줄로 붙여 넣으세요.',
         'Commit changes…를 누르세요.',
       ],
-      subNote:
-        '',
+      subNote: '',
       highlightLabel: '태스크 번호',
       highlight:
         '01: 기본 협업-지도 제작\n02: 기본 협업-사람 찾기\n03: 재난 대응-지도 제작\n04: 재난 대응-FireEdit\n05: 재난 대응-화재 사람 찾기\n06: 오더 피킹-지도 제작\n07: 오더 피킹-오더 피킹',
@@ -136,6 +135,21 @@
 
   const formatIndex = ref(0)
   const formatTabs = ['01 · 02 · 03 · 05 정책', '06 · 07 정책', '04 · Fire Edit', '트랙 D · O']
+  const formatNotes = computed(() => [
+    {
+      text: `파일명 예시의 TEAM은 팀명입니다.${formatIndex.value !== 2 ? ' 태스크 번호는 01처럼 두 자리로 작성하세요.' : ''}`,
+      emphasis: false,
+    },
+    ...(formatIndex.value < 2
+      ? [
+          {
+            text: '내부 경로는 submission.json에 맞추고, 파일수는 2,000개 이하로 준비하세요.',
+            emphasis: false,
+          },
+          { text: '보조 규칙이 없으면 README.md에 ‘없음’으로 적어 주세요.', emphasis: true },
+        ]
+      : []),
+  ])
 
   function onFormatKey(event: KeyboardEvent, index: number) {
     let next = index
@@ -279,6 +293,18 @@
                   <b class="text-[15.5px] font-bold text-[#191f28]">강화학습 정책</b>
                   <span class="guide-note">태스크번호_TEAM_20261120.zip</span>
                 </span>
+                <aside
+                  class="format-panel-notes"
+                  aria-label="파일 준비 시 참고 사항"
+                >
+                  <p
+                    v-for="note in formatNotes"
+                    :key="note.text"
+                    :class="{ 'format-note-emphasis': note.emphasis }"
+                  >
+                    {{ note.text }}
+                  </p>
+                </aside>
               </div>
               <div class="guide-body">
                 <p>
@@ -341,6 +367,18 @@
                   <b class="text-[15.5px] font-bold text-[#191f28]">강화학습 정책</b>
                   <span class="guide-note">태스크번호_TEAM_20261120.zip</span>
                 </span>
+                <aside
+                  class="format-panel-notes"
+                  aria-label="파일 준비 시 참고 사항"
+                >
+                  <p
+                    v-for="note in formatNotes"
+                    :key="note.text"
+                    :class="{ 'format-note-emphasis': note.emphasis }"
+                  >
+                    {{ note.text }}
+                  </p>
+                </aside>
               </div>
               <div class="guide-body">
                 <p>
@@ -390,6 +428,18 @@
                   <b class="text-[15.5px] font-bold text-[#191f28]">편집된 프레임과 처리 시간</b>
                   <span class="guide-note">04_TEAM_20261120.zip</span>
                 </span>
+                <aside
+                  class="format-panel-notes"
+                  aria-label="파일 준비 시 참고 사항"
+                >
+                  <p
+                    v-for="note in formatNotes"
+                    :key="note.text"
+                    :class="{ 'format-note-emphasis': note.emphasis }"
+                  >
+                    {{ note.text }}
+                  </p>
+                </aside>
               </div>
               <div class="guide-body">
                 <p>
@@ -430,6 +480,18 @@
                   <b class="text-[15.5px] font-bold text-[#191f28]">작업 분할</b>
                   <span class="guide-note">작업분할_TEAM_20261120.zip</span>
                 </span>
+                <aside
+                  class="format-panel-notes"
+                  aria-label="파일 준비 시 참고 사항"
+                >
+                  <p
+                    v-for="note in formatNotes"
+                    :key="note.text"
+                    :class="{ 'format-note-emphasis': note.emphasis }"
+                  >
+                    {{ note.text }}
+                  </p>
+                </aside>
               </div>
               <div class="guide-body">
                 <p>아래 파일과 폴더를 ZIP 파일 하나로 묶어주세요.</p>
@@ -455,25 +517,6 @@
                   </p>
                 </div>
               </div>
-            </div>
-            <div class="mt-3">
-              <p class="mt-3 text-xs leading-relaxed text-[#6b7684]">
-                파일명 예시의 TEAM은 팀명입니다.
-                <span v-if="formatIndex !== 3">태스크 번호는 01처럼 두 자리로 작성하세요.</span>
-              </p>
-              <p
-                v-if="formatIndex < 2"
-                class="mt-2 text-xs leading-relaxed text-[#6b7684]"
-              >
-                내부 경로는 submission.json에 맞추고, 파일수는 2,000개 이하로 준비하세요.
-              </p>
-              <p
-                v-if="formatIndex < 2"
-                class="mt-2 text-xs leading-relaxed text-[#ff6d6d]"
-              >
-                <b>보조 규칙이 없으면 README.md에 ‘없음’</b>
-                으로 적어 주세요.
-              </p>
             </div>
           </div>
         </details>
@@ -905,10 +948,39 @@
     border-radius: 12px;
     background: #f9fafb;
   }
+  .format-panel-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 28px;
+    align-items: start;
+    /* margin-bottom: 16px; */
+  }
+  .format-panel-notes {
+    display: grid;
+    gap: 3px;
+    align-self: start;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f0f6ff;
+    color: #334b6b;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .format-panel-notes p {
+    margin: 0;
+  }
+  .format-panel-notes .format-note-emphasis {
+    color: #c43e3e;
+    font-weight: 700;
+  }
   .format-panel-heading > span {
     display: grid;
     gap: 4px;
-    margin-bottom: 16px;
+    padding-top: 0;
+    margin-bottom: 0;
   }
   .format-panel .guide-body {
     padding: 0;
@@ -937,6 +1009,13 @@
     border-top: 1px solid #e5e8eb;
   }
   @media (max-width: 767px) {
+    .format-panel-heading {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .format-panel-heading > span {
+      padding-top: 0;
+    }
     .format-tabs button {
       padding: 10px 5px;
       font-size: 11px;

@@ -202,47 +202,78 @@
           엑셀 양식 작성 방법
         </summary>
         <div class="guide-content">
-          <p>
-            시트 이름과 열 제목을 유지하고, '팀목록'에 참가팀을 먼저 등록한 뒤 해당 태스크 시트에
-            결과를 입력해주세요.
-          </p>
-          <dl class="template-sheets">
+          <ol class="workbook-steps">
+            <li>
+              <span>1</span>
+              <div>
+                <b>팀 등록</b>
+                <p>팀목록 시트의 A8부터 팀명을 입력하세요.</p>
+              </div>
+            </li>
+            <li>
+              <span>2</span>
+              <div>
+                <b>결과 입력</b>
+                <p>리더 시트에는 종합 결과, 상세 시트에는 회차별 기록을 입력하세요.</p>
+              </div>
+            </li>
+            <li>
+              <span>3</span>
+              <div>
+                <b>파일 업로드</b>
+                <p>저장한 엑셀을 아래에 올리고, 오류가 있으면 수정 후 다시 올리세요.</p>
+              </div>
+            </li>
+          </ol>
+          <h3 class="workbook-rules-heading">입력 규칙</h3>
+          <dl class="workbook-rules">
             <div>
-              <dt>팀목록 시트</dt>
-              <dd>A8부터 참가팀명을 빈 줄 없이 입력</dd>
+              <dt>탐사율·일치율</dt>
+              <dd>
+                <span>0~1 소수로 입력</span>
+                <span class="rule-example">
+                  <b>0.94996</b>
+                  → 화면
+                  <b>94.99</b>
+                  (%)
+                </span>
+              </dd>
             </div>
             <div>
-              <dt>리더보드 시트</dt>
-              <dd>팀명 선택 후 태스크별 종합 점수·지표 입력</dd>
+              <dt>통신량 / 통신 절약</dt>
+              <dd>
+                <span>통신량은 정수(B), 통신 절약은 0~1 소수</span>
+                <span class="rule-example">
+                  예:
+                  <b>1024</b>
+                  /
+                  <b>0.125</b>
+                </span>
+              </dd>
             </div>
             <div>
-              <dt>응시상세 시트</dt>
-              <dd>팀명 선택 후 회차별 상세 기록 입력</dd>
+              <dt>재현 상태</dt>
+              <dd>
+                <span>드롭다운에서 선택</span>
+                <span class="rule-example">
+                  <b>failed</b>
+                  일 때만 실패 원인 입력
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>측정 상태</dt>
+              <dd>
+                <span>정상 또는 보류 선택</span>
+                <span class="rule-example">
+                  <b>보류</b>
+                  일 때만 사유 코드 입력
+                </span>
+              </dd>
             </div>
           </dl>
-          <p>
-            정책 이름과 채점 날짜(YYYY-MM-DD)는 리더 시트에 입력합니다. 상세 시트는 팀명과
-            태스크별로 기록합니다.
-          </p>
-          <p>
-            재현 상태(status)는 reproduced / not_run / failed / not_reproduced 중 선택합니다.
-            failed일 때만 실패 원인(cause)을 operator_resource / unconfirmed / participant_code /
-            budget 중 선택하세요. 웹에서 재현 확인·미실시·실행 실패·학습 완료·성능 미재현으로
-            표시합니다.
-          </p>
-          <p>
-            실행 실패·성능 미재현은 일반 순위에 남고 공식 순위에는 ‘순위에서 뺌’으로 표시됩니다.
-            최종 순위 확정이 ‘예’이면 재현 미확인 응시도 공식 순위에서 제외됩니다.
-          </p>
-          <p>
-            측정 상태는 정상 / 보류입니다. 보류일 때만 사유 코드를 입력하세요. 시도는
-            오더피킹-오더피킹에만 사용합니다. 보류 회차를 제외한 종합 점수는 리더 시트에 직접
-            입력합니다.
-          </p>
-          <p>
-            탐사율·일치율은 0.94996처럼 0~1 소수로 입력하세요. 화면에서는 100을 곱해 소수 둘째
-            자리까지 버림 표시합니다(94.99%). 통신량은 B 정수로, 통신 절약은 0~1로 입력하세요.
-            파일을 변환한 뒤 JSON을 내려받아 기존 방식으로 게시합니다.
+          <p class="workbook-guide-note">
+            시트 이름과 열 제목은 변경하지 마세요. ‘시도’는 오더피킹-오더피킹에만 입력합니다.
           </p>
         </div>
       </details>
@@ -619,8 +650,165 @@
     rotate: 90deg;
   }
   .guide-content {
-    padding: 12px 18px;
+    padding: 24px;
     border-top: 1px solid var(--line);
+  }
+  .workbook-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0 0 28px;
+    padding: 0;
+    list-style: none;
+  }
+  .workbook-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    padding: 0;
+  }
+  .workbook-steps li > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: #e8f3ff;
+    color: #1b64da;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .workbook-steps b {
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .guide-content .workbook-steps p {
+    margin-top: 4px;
+    line-height: 1.65;
+    color: #6b7684;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .workbook-rules-heading {
+    margin: 0;
+    padding-top: 22px;
+    border-top: 1px solid #e5e8eb;
+    color: #191f28;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .workbook-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    background: #fff;
+  }
+  .workbook-rules > div {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e8ecf1;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .workbook-rules dt {
+    font-size: 13px;
+    color: #191f28;
+    font-weight: 600;
+  }
+  .workbook-rules dd {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #4e5968;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .rule-example {
+    display: block;
+    margin-top: 0;
+    color: #8b95a1;
+    font-size: 12px;
+  }
+  .rule-example b {
+    color: #333d4b;
+    font-weight: 600;
+  }
+  .guide-content .workbook-guide-note {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 0;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  @media (max-width: 767px) {
+    .excel-workflow {
+      gap: 20px;
+    }
+    .guide-content {
+      padding: 20px 16px;
+    }
+    .template-guide summary {
+      min-height: 52px;
+      padding: 14px 16px;
+      font-size: 15px;
+    }
+    .template-guide .guide-download {
+      position: static;
+      display: flex;
+      min-height: 44px;
+      margin: 0 16px 16px;
+      font-size: 13px;
+    }
+    .workbook-steps,
+    .workbook-rules {
+      grid-template-columns: 1fr;
+    }
+    .workbook-steps {
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .workbook-steps li {
+      padding: 0;
+      gap: 10px;
+    }
+    .workbook-steps li > div {
+      min-width: 0;
+    }
+    .guide-content .workbook-steps p {
+      font-size: 14px;
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .workbook-rules > div {
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 10px;
+      padding: 14px;
+    }
+    .workbook-rules dt {
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .workbook-rules dd {
+      grid-template-columns: 1fr;
+      gap: 5px;
+      font-size: 13px;
+      line-height: 1.65;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .guide-content .workbook-guide-note {
+      margin-top: 10px;
+      font-size: 13px;
+    }
   }
   .guide-content p {
     margin: 0;
