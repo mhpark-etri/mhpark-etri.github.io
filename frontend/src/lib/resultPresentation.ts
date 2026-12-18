@@ -73,5 +73,5 @@ export function ratioToPercent(value: number) {
 
 export function formatPercent(value: number) {
   const fraction = String(value).includes('e-') ? '' : (String(value).split('.')[1] ?? '')
-  return `${Math.trunc(value)}.${fraction.slice(0, 2).padEnd(2, '0')} %`
+  return `${Math.trunc(value)}.${fraction.slice(0, 2).padEnd(2, '0')}`
 }

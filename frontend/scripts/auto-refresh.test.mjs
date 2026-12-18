@@ -3,6 +3,53 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { createPinia } from 'pinia'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+
+test('leaderboard headers contain units while data cells contain numbers only', async () => {
+  const server = await createServer({ server: { middlewareMode: true } })
+  try {
+    const { default: Table } = await server.ssrLoadModule(
+      '/src/components/leaderboard/LeaderboardTable.vue',
+    )
+    const columns = [
+      { key: 'exploration', label: '탐사율', format: 'percent' },
+      { key: 'communicationBytes', label: '통신량', format: 'bytes' },
+      { key: 'time', label: '시간', format: 'seconds' },
+      { key: 'size', label: '크기 (MB)', format: 'megabytes' },
+    ]
+    const html = await renderToString(
+      createSSRApp({
+        render: () =>
+          h(Table, {
+            config: { title: '테스트', columns },
+            rows: [
+              {
+                submissionId: 'test',
+                teamId: 'test',
+                scenarioId: 'scenario-01',
+                taskId: 'task-01',
+                status: 'COMPLETED',
+                rank: 1,
+                score: 1,
+                teamName: '테스트',
+                metrics: { exploration: 94.996, communicationBytes: 1223455, time: 12.3, size: 20 },
+              },
+            ],
+          }),
+      }),
+    )
+    for (const label of ['탐사율 (%)', '통신량 (B)', '시간 (s)', '크기 (MB)'])
+      assert(html.includes(label))
+    const body = html.match(/<tbody>([\s\S]*?)<\/tbody>/)[1]
+    assert(body.includes('94.99'))
+    assert(body.includes('1,223,455'))
+    assert(!/94\.99\s*%|1,223,455\s*B|12\.3\s*s|20\s*MB/.test(body))
+    assert(!html.includes('크기 (MB) (MB)'))
+  } finally {
+    await server.close()
+  }
+})
 
 test('ranking retains the best entry and marks official exclusions without removing rows', async () => {
   const server = await createServer({ server: { middlewareMode: true } })

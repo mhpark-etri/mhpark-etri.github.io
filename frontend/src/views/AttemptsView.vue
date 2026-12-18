@@ -52,7 +52,7 @@
     ),
   )
   const videoMode = computed(() => layout.value.video)
-  const timeLabel = computed(() => layout.value.timeLabel)
+  const timeLabel = computed(() => `${layout.value.timeLabel} (s)`)
   const showsResult = computed(() => layout.value.hasResult)
 
   watchEffect(() => {
@@ -86,7 +86,7 @@
     }, undefined)
   }
   function formatSubmittedTime(attempt?: AttemptResult) {
-    if (attempt?.submitTimeSeconds != null) return `${attempt.submitTimeSeconds} s`
+    if (attempt?.submitTimeSeconds != null) return attempt.submitTimeSeconds.toLocaleString('ko-KR')
     return attempt?.submittedAt
       ? new Date(attempt.submittedAt).toLocaleString('ko-KR', {
           month: '2-digit',
@@ -101,7 +101,7 @@
   }
   function formatTime(attempt?: AttemptResult) {
     const end = attempt?.metrics?.endTime
-    return typeof end === 'number' ? `${end} s` : formatSubmittedTime(attempt)
+    return typeof end === 'number' ? end.toLocaleString('ko-KR') : formatSubmittedTime(attempt)
   }
   function formatResult(attempt?: AttemptResult) {
     return attempt?.completed == null
@@ -127,7 +127,7 @@
   }
   function bytes(attempt: AttemptResult, key: string) {
     const amount = attempt.metrics?.[key]
-    return typeof amount === 'number' ? `${amount.toLocaleString('ko-KR')} B` : '—'
+    return typeof amount === 'number' ? amount.toLocaleString('ko-KR') : '—'
   }
   function reproductionMetrics(attempt: AttemptResult) {
     if (attempt.metrics?.reproduction != null) return attempt.metrics
@@ -188,25 +188,25 @@
     columns.push(column(timeLabel.value, formatTime))
     if (layout.value.hasMapRates) {
       columns.push(
-        column('탐사율', (row) =>
+        column('탐사율 (%)', (row) =>
           row.explorationRate === null ? '—' : formatPercent(row.explorationRate),
         ),
-        column('일치율', (row) =>
+        column('일치율 (%)', (row) =>
           row.consistencyRate === null ? '—' : formatPercent(row.consistencyRate),
         ),
       )
     }
-    columns.push(column('접촉', (row) => row.contacts ?? '—'))
+    columns.push(column('접촉 (회)', (row) => row.contacts ?? '—'))
     if (layout.value.orders) {
       columns.push(
-        column('통신량', (row) => bytes(row, 'communicationBytes')),
-        column('꼭 필요한 통신 크기', (row) => bytes(row, 'minimumCommunicationBytes')),
+        column('통신량 (B)', (row) => bytes(row, 'communicationBytes')),
+        column('꼭 필요한 통신 크기 (B)', (row) => bytes(row, 'minimumCommunicationBytes')),
         column('과제 점수', (row) => formatScore(row.taskScore)),
       )
     } else {
       columns.push(
         column('과제 점수', (row) => formatScore(row.taskScore)),
-        column('통신량', (row) => bytes(row, 'communicationBytes')),
+        column('통신량 (B)', (row) => bytes(row, 'communicationBytes')),
       )
     }
     columns.push(
@@ -394,7 +394,7 @@
                     <th>최종 점수</th>
                     <th>측정 상태</th>
                   </template>
-                  <th>{{ videoMode ? '전체 영상' : '전체 기록' }}</th>
+                  <th>{{ videoMode ? '전체 영상 (개)' : '전체 기록 (건)' }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -416,11 +416,7 @@
                     </td>
                     <template v-if="!videoMode">
                       <td>
-                        {{
-                          team.summaryAttempt?.round == null
-                            ? '—'
-                            : `${team.summaryAttempt.round}회차`
-                        }}
+                        {{ team.summaryAttempt?.round == null ? '—' : team.summaryAttempt.round }}
                       </td>
                       <td v-if="showsResult">{{ formatResult(team.summaryAttempt) }}</td>
                       <td>{{ formatTime(team.summaryAttempt) }}</td>
@@ -442,7 +438,7 @@
                       </td>
                     </template>
                     <td>
-                      {{ team.attempts.length }}{{ videoMode ? '개' : '건' }}
+                      {{ team.attempts.length }}
                       <span class="attempt-chevron">
                         {{ expandedTeamId === team.teamId ? '▲' : '▼' }}
                       </span>

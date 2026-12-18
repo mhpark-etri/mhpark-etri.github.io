@@ -57,22 +57,22 @@ const convertWorkbook = (workbook) =>
   importResultsWorkbook(xlsx.write(workbook, { type: 'array', bookType: 'xlsx' }), scenarios, [])
 
 test('percentage display truncates at the 95% threshold', () => {
-  assert.equal(formatPercent(94.996), '94.99 %')
-  assert.equal(formatPercent(95), '95.00 %')
-  assert.equal(formatPercent(99.99), '99.99 %')
-  assert.equal(formatPercent(0), '0.00 %')
-  assert.equal(formatPercent(1.15), '1.15 %')
-  assert.equal(formatPercent(94.99999999999999), '94.99 %')
+  assert.equal(formatPercent(94.996), '94.99')
+  assert.equal(formatPercent(95), '95.00')
+  assert.equal(formatPercent(99.99), '99.99')
+  assert.equal(formatPercent(0), '0.00')
+  assert.equal(formatPercent(1.15), '1.15')
+  assert.equal(formatPercent(94.99999999999999), '94.99')
 })
 
 test('decimal workbook rates are converted once and truncated in both tables', () => {
   for (const [ratio, display] of [
-    [0.94996, '94.99 %'],
-    [0.95, '95.00 %'],
-    [0.29, '29.00 %'],
-    [0, '0.00 %'],
-    [1, '100.00 %'],
-    [0.9499999999999999, '94.99 %'],
+    [0.94996, '94.99'],
+    [0.95, '95.00'],
+    [0.29, '29.00'],
+    [0, '0.00'],
+    [1, '100.00'],
+    [0.9499999999999999, '94.99'],
   ]) {
     for (const percentFormat of [false, true]) {
       const w = structuredClone(template)

@@ -64,13 +64,13 @@
       return formatPercent(value)
     }
     if (format === 'seconds') {
-      return `${value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`
+      return value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
     }
     if (format === 'megabytes') {
-      return `${value} MB`
+      return String(value)
     }
     if (format === 'bytes') {
-      return `${value.toLocaleString('ko-KR')} B`
+      return value.toLocaleString('ko-KR')
     }
     if (format === 'number') {
       return value.toLocaleString('ko-KR', { useGrouping: false, maximumFractionDigits: 12 })
@@ -100,6 +100,16 @@
       }).format(new Date(value))
     }
     return display(value, column.format)
+  }
+  function columnLabel(column: LeaderboardColumn) {
+    const units: Partial<Record<LeaderboardColumn['format'], string>> = {
+      percent: '%',
+      seconds: 's',
+      bytes: 'B',
+      megabytes: 'MB',
+    }
+    const unit = units[column.format]
+    return unit && !column.label.includes(`(${unit})`) ? `${column.label} (${unit})` : column.label
   }
 </script>
 
@@ -132,7 +142,7 @@
               "
               @click="sort(column)"
             >
-              {{ column.label }}
+              {{ columnLabel(column) }}
               <span v-if="sortKey === column.key">{{ descending ? '↓' : '↑' }}</span>
             </th>
           </tr>
