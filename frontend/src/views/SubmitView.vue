@@ -4,16 +4,19 @@
   import AppIcon from '../components/ui/AppIcon.vue'
   import ScenarioCard from '../components/ui/ScenarioCard.vue'
   import forkImg from '../assets/fork.jpg'
-  import step1Img from '../assets/submit-step-1.jpg'
-  import step2Img from '../assets/submit-step-2.jpg'
+  import google1Img from '../assets/google-1.png'
+  import google2Img from '../assets/google-2.png'
+  import step1Img from '../assets/submit-step-1.png'
+  import step2Img from '../assets/submit-step-2.png'
   import step3Img from '../assets/submit-step-3.jpg'
   import step4Img from '../assets/submit-step-4.jpg'
-  import step5Img from '../assets/submit-step-5.jpg'
+  import step5Img from '../assets/submit-step-5.png'
 
   interface SubmitStep {
     step: number
     title: string
     summary: string
+    actions?: string[]
     subNote?: string
     highlightLabel?: string
     highlight?: string
@@ -31,30 +34,67 @@
   const submitSteps: SubmitStep[] = [
     {
       step: 1,
-      title: '제출할 링크를 파일에 입력하세요',
+      title: '구글 드라이브에 압축 파일을 올리세요.',
       summary:
-        '아래 태스크 카드에서 GitHub 제출을 누르세요.\n파일명은 태스크번호_팀명.txt로 작성하고, 본문에는 해당 태스크의 Google Drive 공유 URL을 한 줄로 입력하세요.\n입력을 마치면 Commit changes…를 누릅니다.',
+        '제출 파일 구성에 맞춘 ZIP 파일을 Google Drive에 업로드한 뒤, 이미지의 빨간 번호 순서대로 눌러주세요.',
+      actions: [
+        '업로드한 파일 오른쪽의 더보기(⋮)를 누르세요.',
+        '메뉴에서 공유에 마우스를 올리세요.',
+        '옆에 나타나는 공유를 눌러 설정 창을 여세요.',
+      ],
+      highlightLabel: '메뉴 선택 순서',
+      highlight: '더보기(⋮) → 공유 → 공유',
+      image: google1Img,
+      imageAlt: '1단계: Google Drive에 업로드한 ZIP 파일의 더보기 메뉴에서 공유를 선택하는 화면',
+    },
+    {
+      step: 2,
+      title: '채점 계정에 공유 권한을 부여하세요',
+      summary: '이미지의 빨간 번호에 맞춰 채점 계정을 추가하고 공유를 완료하세요.',
+      actions: [
+        '사용자 추가 입력란에 dongoh@etri.re.kr을 입력하고 계정을 선택하세요. 권한은 캡처처럼 편집자로 설정하세요.',
+        '전송을 눌러 채점 계정에 파일을 공유하세요.',
+      ],
       subNote:
-        '채점자가 결과물을 열고 다운로드할 수 있도록 dongoh@etri.re.kr 계정에 공유 권한을 부여해야 합니다.',
+        '공유를 완료한 뒤 파일의 공유 창에서 링크 복사를 눌러 URL을 복사하세요. 다음 단계에서 GitHub 제출 파일에 붙여 넣습니다.',
+      highlightLabel: '공유할 채점 계정',
+      highlight: 'dongoh@etri.re.kr',
+      image: google2Img,
+      imageAlt: '2단계: 공유 창에 dongoh@etri.re.kr 계정을 추가하고 전송 버튼을 누르는 화면',
+    },
+    {
+      step: 3,
+      title: '제출할 링크를 파일에 입력하세요',
+      summary: '아래 태스크 카드에서 GitHub 제출을 연 뒤, 이미지의 번호 순서대로 입력하세요.',
+      actions: [
+        '파일명에 태스크번호_팀명.txt를 입력하세요. \n예: 01_team-alpha.txt',
+        '본문에 해당 태스크의 Google Drive 공유 URL을 한 줄로 붙여 넣으세요.',
+        'Commit changes…를 누르세요.',
+      ],
+      subNote:
+        '',
       highlightLabel: '태스크 번호',
       highlight:
         '01: 기본 협업-지도 제작\n02: 기본 협업-사람 찾기\n03: 재난 대응-지도 제작\n04: 재난 대응-FireEdit\n05: 재난 대응-화재 사람 찾기\n06: 오더 피킹-지도 제작\n07: 오더 피킹-오더 피킹',
       image: step1Img,
-      imageAlt: '1단계: 태스크번호_팀명.txt 및 구글 드라이브 공유 링크 입력 화면',
+      imageAlt: '3단계: 태스크번호_팀명.txt 및 구글 드라이브 공유 링크 입력 화면',
     },
     {
-      step: 2,
+      step: 4,
       title: '파일 변경을 저장하세요',
-      summary:
-        'Commit message는 자동으로 입력된 내용을 그대로 두세요.\n하단의 Propose changes를 누르면 내 Fork의 새 브랜치에 제출 파일이 저장됩니다.',
+      summary: '이미지의 번호에 맞춰 변경 내용을 저장하세요.',
+      actions: [
+        'Commit message는 자동으로 입력된 내용을 그대로 두세요.',
+        'Propose changes를 눌러 내 Fork의 새 브랜치에 파일을 저장하세요.',
+      ],
       subNote: '다음 단계에서 원본 저장소에 PR을 보내야 제출 요청이 등록됩니다.',
       highlightLabel: 'Commit message (수정하지 않아도 됩니다)',
       highlight: 'Create 01_team-alpha.txt',
       image: step2Img,
-      imageAlt: '2단계: Commit message에 태스크번호_팀이름 작성 및 Propose changes 화면',
+      imageAlt: '4단계: 자동 입력된 Commit message를 확인하고 Propose changes를 누르는 화면',
     },
     {
-      step: 3,
+      step: 5,
       title: '변경 내용을 확인하세요',
       summary:
         'Comparing changes 화면에서 제출할 파일과 링크가 맞는지 확인하세요. base repository가 원본 제출 저장소이고 base가 main인지 확인한 뒤, 초록색 Create pull request를 누릅니다.',
@@ -63,11 +103,10 @@
       highlightLabel: 'base repository → base',
       highlight: `${repository} → main`,
       image: step3Img,
-      imageAlt:
-        '3단계: 새 브랜치 옵션을 선택하고 브랜치명에 팀이름을 입력한 뒤 Propose changes를 누르는 화면',
+      imageAlt: '5단계: 제출 대상과 변경 내용을 확인하고 Create pull request를 누르는 화면',
     },
     {
-      step: 4,
+      step: 6,
       title: 'PR을 보내 제출을 완료하세요',
       summary:
         'Open a pull request 화면에서 제목에 태스크 번호와 팀명이 맞게 들어갔는지 확인하세요. 자동 입력된 제목을 그대로 사용해도 됩니다.\n하단의 Create pull request를 한 번 더 누르면 PR이 생성됩니다.',
@@ -76,25 +115,27 @@
       highlight: 'Create 01_team-alpha.txt',
       image: step4Img,
       imageAlt:
-        '4단계: Open a pull request 화면에서 제목을 작성하고 Create pull request 버튼을 누르는 화면',
+        '6단계: Open a pull request 화면에서 제목을 확인하고 Create pull request 버튼을 누르는 화면',
     },
     {
-      step: 5,
+      step: 7,
       title: '내 제출 내역을 확인하세요',
-      summary:
-        '원본 제출 저장소의 Pull requests 탭을 여세요. 목록에 내 태스크 번호와 팀명이 포함된 PR이 보이면 제출 요청이 정상적으로 등록된 것입니다.',
+      summary: '이미지의 번호에 맞춰 내 제출 요청이 등록되었는지 확인하세요.',
+      actions: [
+        '원본 제출 저장소의 Pull requests 탭을 여세요.',
+        '목록에서 내 태스크 번호와 팀명이 포함된 PR을 확인하세요. 해당 PR이 보이면 제출 요청이 등록된 것입니다.',
+      ],
       subNote:
         'PR을 열어 Files changed에서 파일명과 링크를 다시 확인하세요. PR 생성은 제출 요청의 등록이며, 채점 완료를 의미하지는 않습니다.',
       highlightLabel: '확인할 항목',
       highlight: '태스크 번호 · 팀명 · 제출 링크',
       image: step5Img,
-      imageAlt:
-        '5단계: Open a pull request 화면에서 제목을 작성하고 Create pull request 버튼을 누르는 화면',
+      imageAlt: '7단계: 원본 저장소의 Pull requests 목록에서 제출한 PR을 확인하는 화면',
     },
   ]
 
   const formatIndex = ref(0)
-  const formatTabs = ['01 · 02 · 03 · 05 정책', '06 · 07 정책', '04 · Fire Edit']
+  const formatTabs = ['01 · 02 · 03 · 05 정책', '06 · 07 정책', '04 · Fire Edit', '트랙 D · O']
 
   function onFormatKey(event: KeyboardEvent, index: number) {
     let next = index
@@ -219,7 +260,9 @@
                 @keydown="onFormatKey($event, index)"
               >
                 <span>{{ label.replace(/ 정책$| · Fire Edit$/, '') }}</span>
-                <span>{{ index === 2 ? 'Fire Edit' : '강화학습 정책' }}</span>
+                <span>
+                  {{ index === 3 ? '작업 분할' : index === 2 ? 'Fire Edit' : '강화학습 정책' }}
+                </span>
               </button>
             </div>
             <div
@@ -238,7 +281,9 @@
                 </span>
               </div>
               <div class="guide-body">
-                <p>아래 파일과 폴더를 ZIP 하나로 묶어 업로드하세요.</p>
+                <p>
+                  아래 파일과 폴더를 ZIP 파일 하나로 묶어 Google Drive에 태스크별로 업로드해 주세요.
+                </p>
                 <pre class="drive-tree"><code>태스크번호_TEAM_20261120.zip
 ├── submission.json
 ├── README.md
@@ -298,7 +343,9 @@
                 </span>
               </div>
               <div class="guide-body">
-                <p>아래 파일과 폴더를 ZIP 하나로 묶어 업로드하세요.</p>
+                <p>
+                  아래 파일과 폴더를 ZIP 파일 하나로 묶어 Google Drive에 태스크별로 업로드해 주세요.
+                </p>
                 <pre class="drive-tree"><code>태스크번호_TEAM_20261120.zip
 ├── submission.json
 ├── README.md
@@ -345,7 +392,10 @@
                 </span>
               </div>
               <div class="guide-body">
-                <p>아래 파일들과 ZIP을 ZIP 파일 하나로 묶어 업로드하세요.</p>
+                <p>
+                  아래 파일들과 ZIP을 ZIP 파일 하나로 묶어 Google Drive에 태스크별로 업로드해
+                  주세요.
+                </p>
                 <pre class="drive-tree"><code>04_TEAM_20261120.zip
 ├── log.txt
 ├── frames.zip
@@ -366,23 +416,63 @@
                 </div>
               </div>
             </div>
+            <div
+              v-show="formatIndex === 3"
+              id="format-panel-3"
+              role="tabpanel"
+              aria-labelledby="format-tab-3"
+              tabindex="0"
+              class="format-panel"
+            >
+              <div class="format-panel-heading">
+                <span>
+                  <span class="guide-label">트랙 D · O</span>
+                  <b class="text-[15.5px] font-bold text-[#191f28]">작업 분할</b>
+                  <span class="guide-note">작업분할_TEAM_20261120.zip</span>
+                </span>
+              </div>
+              <div class="guide-body">
+                <p>아래 파일과 폴더를 ZIP 파일 하나로 묶어주세요.</p>
+                <pre class="drive-tree"><code>작업분할_TEAM_20261120.zip
+├── manifest.json
+├── plans/
+│   └── &lt;문항 ID&gt;.py
+└── method/</code></pre>
+                <div class="file-descriptions">
+                  <p>
+                    <code>manifest.json</code>
+                    : 자기 신고서 (형식:
+                    <code>llmtd-submission/0</code>
+                    )
+                  </p>
+                  <p>
+                    <code>plans/&lt;문항 ID&gt;.py</code>
+                    : 문항마다 계획 파일을 하나씩 넣어주세요.
+                  </p>
+                  <p>
+                    <code>method/</code>
+                    : 계획을 만든 스크립트, 프롬프트, 설정, 실행 설명 등 방법 자료를 포함하세요.
+                  </p>
+                </div>
+              </div>
+            </div>
             <div class="mt-3">
               <p class="mt-3 text-xs leading-relaxed text-[#6b7684]">
-                파일명 예시의 TEAM은 팀명입니다. 태스크 번호는 01처럼 두 자리로 작성하세요.
+                파일명 예시의 TEAM은 팀명입니다.
+                <span v-if="formatIndex !== 3">태스크 번호는 01처럼 두 자리로 작성하세요.</span>
               </p>
-              <p class="mt-2 text-xs leading-relaxed text-[#6b7684]">
-                정책 ZIP은 압축을 풀면 submission.json, README.md, policy/, training/이 바로 보여야
-                합니다.
-              </p>
-              <p class="mt-2 text-xs leading-relaxed text-[#ff6d6d]">
+              <p
+                v-if="formatIndex < 2"
+                class="mt-2 text-xs leading-relaxed text-[#6b7684]"
+              >
                 내부 경로는 submission.json에 맞추고, 파일수는 2,000개 이하로 준비하세요.
+              </p>
+              <p
+                v-if="formatIndex < 2"
+                class="mt-2 text-xs leading-relaxed text-[#ff6d6d]"
+              >
                 <b>보조 규칙이 없으면 README.md에 ‘없음’</b>
                 으로 적어 주세요.
-              </p>
-              <p class="mt-2 text-xs leading-relaxed text-[#6b7684]">
-                공유 권한:
-                <b>dongoh@etri.re.kr</b>
-                계정이 결과물을 열고 다운로드할 수 있도록 설정해 주세요.
               </p>
             </div>
           </div>
@@ -412,25 +502,21 @@
               <li>
                 아래 버튼으로 Fork 생성 페이지를 엽니다. GitHub 로그인이 필요하면 먼저 로그인하세요.
               </li>
+              <a
+                :href="repositoryUrl + '/fork'"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="next-step-cta"
+              >
+                Fork 만들기 ↗
+              </a>
               <li>
                 Owner가 내 계정인지 확인하고, 하단의
-                <strong>Create fork</strong>
+                <strong class="bg-green-700 p-1.5 rounded-lg text-white">Create fork</strong>
                 를 누르세요.
               </li>
               <li>생성이 끝나면 이 페이지로 돌아와 아래 제출 단계를 진행하세요.</li>
             </ol>
-            <a
-              :href="repositoryUrl + '/fork'"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="next-step-cta"
-            >
-              Fork 만들기 ↗
-            </a>
-            <div class="mt-3 text-sm leading-relaxed text-[#6b7684]">
-              <p>Fork는 원본 저장소를 내 계정에 복사하는 기능입니다.</p>
-              <p>같은 계정으로 다른 태스크를 제출할때는 다시 만들지 않아도 됩니다.</p>
-            </div>
           </div>
         </div>
       </details>
@@ -439,7 +525,7 @@
         aria-labelledby="web-guide-title"
       >
         <summary>
-          <span class="file-guide-badge">제출 5단계</span>
+          <span class="file-guide-badge">제출 {{ submitSteps.length }}단계</span>
           <span class="fork-heading">
             <b id="web-guide-title">태스크 제출 방법</b>
             <small>파일 작성부터 PR 제출 확인까지 순서대로 따라 해 보세요.</small>
@@ -483,7 +569,7 @@
 
               <!-- 하단 숫자 버튼 -->
               <div
-                class="flex items-center justify-center gap-1.5"
+                class="flex flex-wrap items-center justify-center gap-1.5"
                 role="group"
                 aria-label="제출 단계 선택"
               >
@@ -538,6 +624,21 @@
                 >
                   {{ currentStep.summary }}
                 </p>
+
+                <ol
+                  v-if="currentStep.actions"
+                  class="step-action-list"
+                  aria-label="이미지 번호별 안내"
+                >
+                  <li
+                    v-for="(action, index) in currentStep.actions"
+                    :key="index"
+                    class="whitespace-pre-line"
+                  >
+                    <span class="step-action-number">{{ ['①', '②', '③'][index] }}</span>
+                    <span>{{ action }}</span>
+                  </li>
+                </ol>
 
                 <p
                   v-if="currentStep.subNote"
@@ -658,6 +759,36 @@
 </template>
 
 <style scoped>
+  .step-action-list {
+    display: grid;
+    /* gap: 14px; */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step-action-list li {
+    --action-line-height: 24.5px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
+    gap: 4px;
+    color: #333d4b;
+    font-size: 14px;
+    line-height: var(--action-line-height);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .step-action-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: start;
+    height: var(--action-line-height);
+    color: #191f28;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1;
+  }
   .submit-method-content {
     padding: 0 18px 18px;
   }
@@ -1292,6 +1423,8 @@
       min-width: 0;
     }
     .submission-format-card .format-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px;
     }
     .submission-format-card .format-tabs button {
