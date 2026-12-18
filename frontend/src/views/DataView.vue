@@ -146,7 +146,7 @@
 </script>
 
 <template>
-  <div class="page-stack flex flex-col gap-6">
+  <div class="page-stack data-page flex flex-col gap-6">
     <div class="page-heading">
       <div>
         <span class="eyebrow">PUBLIC DATA</span>
@@ -179,29 +179,35 @@
     </div>
     <section
       aria-labelledby="simulator-setup-title"
-      class="flex flex-col items-start gap-3 rounded-xl border border-(--line) bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+      class="data-setup-section"
     >
-      <div class="flex flex-col gap-1.5">
-        <h2
-          id="simulator-setup-title"
-          class="font-bold"
-        >
-          실행 환경 설치
-        </h2>
-        <p class="mt-1 text-sm text-(--muted)">GitHub 설치 방법에 따라 환경을 설치해주세요.</p>
+      <div class="data-setup-heading">
+        <span class="data-section-badge">사전 준비</span>
+        <div>
+          <h2
+            id="simulator-setup-title"
+            class="data-section-title"
+          >
+            실행 환경 설치
+          </h2>
+          <p class="data-section-description">
+            태스크를 실행하기 전에 시뮬레이터 환경을 설치하세요.
+          </p>
+        </div>
       </div>
       <a
         href="https://github.com/mhpark-etri/Multi-Agent-Simulator#%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8-%EC%8B%A4%ED%96%89-%ED%99%98%EA%B2%BD"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md text-sm font-bold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+        class="data-setup-link"
         aria-label="설치 가이드 (새 탭에서 열기)"
       >
         설치 가이드 바로가기
         <span aria-hidden="true">↗</span>
       </a>
     </section>
-    <div class="toolbar">
+    <div class="toolbar data-library-toolbar">
+      <h2 class="data-section-title">태스크 자료</h2>
       <label class="search-box">
         <AppIcon name="search" />
         <input
@@ -210,7 +216,7 @@
           placeholder="시나리오 또는 태스크 검색"
         />
       </label>
-      <span>
+      <span class="data-library-count">
         시나리오 {{ store.scenarios.length }}개 · 태스크
         {{ store.scenarios.flatMap((item) => item.tasks).length }}개
       </span>
@@ -395,6 +401,122 @@
 </template>
 
 <style scoped>
+  .data-setup-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px;
+    border: 1px solid #e5e8eb;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .data-setup-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .data-section-badge {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 6px;
+    color: #1b64da;
+    background: #e8f3ff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .data-section-title {
+    margin: 0;
+    color: #191f28;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .data-section-description {
+    margin: 4px 0 0;
+    color: #6b7684;
+    font-size: 13px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+  .data-setup-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f0f6ff;
+    color: #1b64da;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .data-setup-link:hover {
+    background: #e8f3ff;
+  }
+  .data-setup-link:focus-visible {
+    outline: 2px solid #3182f6;
+    outline-offset: 3px;
+  }
+  .data-library-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+  .data-library-toolbar .search-box {
+    margin-left: auto;
+  }
+  .data-library-count {
+    color: #8b95a1;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .data-page :deep(.scenario-card) {
+    border-radius: 12px;
+    border-color: #e5e8eb;
+    box-shadow: none;
+  }
+  @media (max-width: 767px) {
+    .data-setup-section {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+    }
+    .data-setup-heading {
+      align-items: flex-start;
+    }
+    .data-section-badge {
+      margin-top: 2px;
+    }
+    .data-setup-link {
+      min-height: 44px;
+    }
+    .data-library-toolbar .search-box {
+      flex: 1 1 100%;
+      order: 3;
+      min-width: 0;
+      margin: 0;
+    }
+    .data-library-count {
+      margin-left: auto;
+    }
+    .download-task-row {
+      gap: 8px;
+      padding-block: 12px;
+    }
+    .task-download-actions {
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+    .task-download-actions .download-task-link {
+      min-height: 40px;
+    }
+  }
   .download-task-row {
     display: flex;
     flex-wrap: wrap;

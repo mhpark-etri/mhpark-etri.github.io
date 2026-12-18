@@ -225,56 +225,6 @@
               </div>
             </li>
           </ol>
-          <h3 class="workbook-rules-heading">입력 규칙</h3>
-          <dl class="workbook-rules">
-            <div>
-              <dt>탐사율·일치율</dt>
-              <dd>
-                <span>0~1 소수로 입력</span>
-                <span class="rule-example">
-                  <b>0.94996</b>
-                  → 화면
-                  <b>94.99</b>
-                  (%)
-                </span>
-              </dd>
-            </div>
-            <div>
-              <dt>통신량 / 통신 절약</dt>
-              <dd>
-                <span>통신량은 정수(B), 통신 절약은 0~1 소수</span>
-                <span class="rule-example">
-                  예:
-                  <b>1024</b>
-                  /
-                  <b>0.125</b>
-                </span>
-              </dd>
-            </div>
-            <div>
-              <dt>재현 상태</dt>
-              <dd>
-                <span>드롭다운에서 선택</span>
-                <span class="rule-example">
-                  <b>failed</b>
-                  일 때만 실패 원인 입력
-                </span>
-              </dd>
-            </div>
-            <div>
-              <dt>측정 상태</dt>
-              <dd>
-                <span>정상 또는 보류 선택</span>
-                <span class="rule-example">
-                  <b>보류</b>
-                  일 때만 사유 코드 입력
-                </span>
-              </dd>
-            </div>
-          </dl>
-          <p class="workbook-guide-note">
-            시트 이름과 열 제목은 변경하지 마세요. ‘시도’는 오더피킹-오더피킹에만 입력합니다.
-          </p>
         </div>
       </details>
       <a

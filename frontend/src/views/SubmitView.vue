@@ -1204,7 +1204,7 @@
   .submit-guide {
     overflow: hidden;
     border: 1px solid #e5e8eb;
-    border-radius: 16px;
+    border-radius: 14px;
     background: #ffffff;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
   }
