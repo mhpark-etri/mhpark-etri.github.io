@@ -137,7 +137,7 @@
   const formatTabs = ['01 · 02 · 03 · 05 정책', '06 · 07 정책', '04 · Fire Edit', '트랙 D · O']
   const formatNotes = computed(() => [
     {
-      text: `파일명 예시의 TEAM은 팀명입니다.${formatIndex.value !== 2 ? ' 태스크 번호는 01처럼 두 자리로 작성하세요.' : ''}`,
+      text: `파일명 예시의 TEAM은 팀명입니다.${formatIndex.value < 2 ? ' 태스크 번호는 01처럼 두 자리로 작성하세요.' : ''}`,
       emphasis: false,
     },
     ...(formatIndex.value < 2
@@ -291,7 +291,7 @@
                 <span>
                   <span class="guide-label">01 · 02 · 03 · 05</span>
                   <b class="text-[15.5px] font-bold text-[#191f28]">강화학습 정책</b>
-                  <span class="guide-note">태스크번호_TEAM_20261120.zip</span>
+                  <span class="guide-note">태스크번호_TEAM.zip</span>
                 </span>
                 <aside
                   class="format-panel-notes"
@@ -310,7 +310,7 @@
                 <p>
                   아래 파일과 폴더를 ZIP 파일 하나로 묶어 Google Drive에 태스크별로 업로드해 주세요.
                 </p>
-                <pre class="drive-tree"><code>태스크번호_TEAM_20261120.zip
+                <pre class="drive-tree"><code>태스크번호_TEAM.zip
 ├── submission.json
 ├── README.md
 ├── policy/
@@ -365,7 +365,7 @@
                 <span>
                   <span class="guide-label">06 · 07</span>
                   <b class="text-[15.5px] font-bold text-[#191f28]">강화학습 정책</b>
-                  <span class="guide-note">태스크번호_TEAM_20261120.zip</span>
+                  <span class="guide-note">태스크번호_TEAM .zip</span>
                 </span>
                 <aside
                   class="format-panel-notes"
@@ -384,7 +384,7 @@
                 <p>
                   아래 파일과 폴더를 ZIP 파일 하나로 묶어 Google Drive에 태스크별로 업로드해 주세요.
                 </p>
-                <pre class="drive-tree"><code>태스크번호_TEAM_20261120.zip
+                <pre class="drive-tree"><code>태스크번호_TEAM.zip
 ├── submission.json
 ├── README.md
 ├── policy/
@@ -426,7 +426,7 @@
                 <span>
                   <span class="guide-label">04 · Fire Edit</span>
                   <b class="text-[15.5px] font-bold text-[#191f28]">편집된 프레임과 처리 시간</b>
-                  <span class="guide-note">04_TEAM_20261120.zip</span>
+                  <span class="guide-note">04_TEAM.zip</span>
                 </span>
                 <aside
                   class="format-panel-notes"
@@ -446,7 +446,7 @@
                   아래 파일들과 ZIP을 ZIP 파일 하나로 묶어 Google Drive에 태스크별로 업로드해
                   주세요.
                 </p>
-                <pre class="drive-tree"><code>04_TEAM_20261120.zip
+                <pre class="drive-tree"><code>04_TEAM.zip
 ├── log.txt
 ├── frames.zip
 └── README.md</code></pre>
@@ -478,7 +478,7 @@
                 <span>
                   <span class="guide-label">트랙 D · O</span>
                   <b class="text-[15.5px] font-bold text-[#191f28]">작업 분할</b>
-                  <span class="guide-note">작업분할_TEAM_20261120.zip</span>
+                  <span class="guide-note">작업분할_TEAM.zip</span>
                 </span>
                 <aside
                   class="format-panel-notes"
@@ -495,7 +495,7 @@
               </div>
               <div class="guide-body">
                 <p>아래 파일과 폴더를 ZIP 파일 하나로 묶어주세요.</p>
-                <pre class="drive-tree"><code>작업분할_TEAM_20261120.zip
+                <pre class="drive-tree"><code>작업분할_TEAM.zip
 ├── manifest.json
 ├── plans/
 │   └── &lt;문항 ID&gt;.py
